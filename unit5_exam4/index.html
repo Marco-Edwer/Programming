@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان شامل على الدرس 5-2: تنظيف البيانات وتحويلها</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --primary:#5b3ea6;
+    --primary-dark:#402b78;
+    --accent:#1098ad;
+    --bg:#f2eefb;
+    --card:#ffffff;
+    --correct:#2f9e44;
+    --wrong:#e03131;
+    --border:#e1d9f5;
+    --text:#1f2937;
+    --muted:#64748b;
+    --pdf:#e8590c;
+    --pdf-dark:#c94a08;
+    --fill:#845ef7;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:auto;overflow-x:hidden;width:100%;}
+  body{
+    margin:0;
+    overflow-x:hidden;
+    position:relative;
+    font-family:'Tajawal','Segoe UI', Tahoma, Arial, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:20px;
+  }
+  .container{max-width:800px;margin:0 auto;}
+  .header{
+    background:linear-gradient(135deg,var(--primary),var(--accent));
+    color:#fff;
+    padding:24px 28px;
+    border-radius:16px;
+    margin-bottom:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    box-shadow:0 6px 18px rgba(91,62,166,0.28);
+  }
+  .header h1{margin:0;font-size:1.15rem;font-weight:700;line-height:1.5;}
+  .header p{margin:6px 0 0;font-size:0.86rem;opacity:0.95;}
+  #timer{
+    background:rgba(255,255,255,0.2);
+    padding:10px 20px;
+    border-radius:12px;
+    font-size:1.4rem;
+    font-weight:900;
+    min-width:110px;
+    text-align:center;
+    letter-spacing:1px;
+  }
+  #timer.warn{background:#e03131;}
+  .progress-wrap{background:#e3daf7;border-radius:8px;height:10px;margin-bottom:8px;overflow:hidden;}
+  #progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:0%;transition:width 0.3s;}
+  .progress-label{text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:18px;font-weight:700;}
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:16px;
+    box-shadow:0 3px 12px rgba(30,41,59,0.07);
+    border:1px solid var(--border);
+  }
+  .q-number{
+    display:inline-block;
+    background:var(--primary);
+    color:#fff;
+    padding:0 12px;
+    height:32px;
+    border-radius:16px;
+    text-align:center;
+    line-height:32px;
+    font-size:0.9rem;
+    font-weight:700;
+    margin-left:10px;
+  }
+  .q-type-badge{
+    display:inline-block;
+    padding:4px 12px;
+    border-radius:20px;
+    font-size:0.78rem;
+    font-weight:700;
+    margin-right:6px;
+  }
+  .badge-mcq{background:#e7f1ff;color:#2b6cb0;}
+  .badge-tf{background:#e6fcf5;color:#0b7285;}
+  .badge-essay{background:#fff4e6;color:#d9480f;}
+  .q-lesson{font-size:0.78rem;color:var(--muted);font-weight:700;margin-top:4px;}
+  .q-text{font-size:1.1rem;font-weight:700;margin:16px 0 20px;line-height:1.8;}
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 16px;
+    border:2px solid var(--border);
+    border-radius:12px;
+    cursor:pointer;
+    transition:all 0.15s;
+    font-size:1rem;
+  }
+  .option:hover{border-color:var(--primary);background:#f7f3ff;}
+  .option.selected{border-color:var(--primary);background:#f0e9ff;font-weight:700;}
+  .option input{accent-color:var(--primary);}
+  textarea.essay-input{
+    width:100%;
+    min-height:150px;
+    padding:14px 16px;
+    border:2px solid var(--border);
+    border-radius:12px;
+    font-family:inherit;
+    font-size:1rem;
+    resize:vertical;
+    line-height:1.7;
+  }
+  textarea.essay-input:focus{outline:none;border-color:var(--primary);}
+  .essay-note{color:var(--muted);font-size:0.85rem;margin-top:8px;}
+  .nav-bar{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:6px;
+  }
+  button{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:14px 34px;
+    font-size:1.02rem;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:700;
+    transition:all 0.15s;
+    font-family:inherit;
+  }
+  button:hover{background:var(--primary-dark);transform:translateY(-1px);}
+  button:disabled{background:#94a3b8;cursor:not-allowed;transform:none;}
+  .btn-secondary{background:#fff;color:var(--primary);border:2px solid var(--primary);padding:12px 32px;}
+  .btn-secondary:hover{background:#f7f3ff;}
+  .btn-finish{background:var(--correct);}
+  .btn-finish:hover{background:#2b8a3e;}
+  #results{display:none;}
+  .score-card{
+    text-align:center;
+    background:var(--card);
+    border-radius:16px;
+    padding:32px;
+    margin-bottom:20px;
+    box-shadow:0 3px 12px rgba(30,41,59,0.07);
+  }
+  .score-num{font-size:3.2rem;font-weight:900;color:var(--primary);}
+  .score-msg{font-size:1.05rem;color:var(--muted);margin-top:8px;font-weight:500;line-height:1.9;}
+  .review-item{border-right:5px solid var(--correct);}
+  .review-item.wrong{border-right:5px solid var(--wrong);}
+  .review-item.essay{border-right:5px solid var(--pdf);}
+  .answer-line{padding:11px 14px;border-radius:10px;margin-top:6px;font-size:0.95rem;}
+  .answer-line.correct{background:#ebfbee;color:var(--correct);font-weight:700;}
+  .answer-line.wrong{background:#fff5f5;color:var(--wrong);font-weight:700;}
+  .answer-line.essay{background:#fff8ef;color:#8a4b08;font-weight:500;white-space:pre-wrap;line-height:1.8;}
+  #not-answered-warning{color:var(--wrong);text-align:center;margin-bottom:10px;font-size:0.9rem;display:none;font-weight:700;}
+  .unanswered{border-color:#f59f00 !important;}
+  #start-screen{
+    background:var(--card);
+    border-radius:16px;
+    padding:36px 30px;
+    text-align:center;
+    box-shadow:0 3px 14px rgba(30,41,59,0.08);
+  }
+  #start-screen h2{margin-top:0;font-size:1.3rem;}
+  #start-screen p{color:var(--muted);}
+  #start-screen input{
+    width:100%;
+    max-width:320px;
+    padding:15px 16px;
+    font-size:1.05rem;
+    border:2px solid var(--border);
+    border-radius:12px;
+    margin:16px 0;
+    text-align:center;
+    font-family:inherit;
+  }
+  #start-screen input:focus{outline:none;border-color:var(--primary);}
+  #name-warning{color:var(--wrong);font-size:0.9rem;display:none;margin-bottom:10px;font-weight:700;}
+  .exam-info{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    flex-wrap:wrap;
+    margin:18px 0;
+    font-size:0.88rem;
+    color:var(--muted);
+  }
+  .exam-info span{background:#f1eefc;padding:6px 14px;border-radius:20px;font-weight:700;}
+  .action-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+  .pdf-btn{background:var(--pdf);}
+  .pdf-btn:hover{background:var(--pdf-dark);}
+  .wa-btn{background:#25D366;}
+  .wa-btn:hover{background:#1ea952;}
+  #send-status{margin-top:14px;font-size:0.9rem;color:var(--muted);font-weight:700;min-height:20px;}
+  #pdf-report{position:fixed;left:0;top:0;width:750px;background:#fff;padding:30px;transform:translateX(-100%) translateX(-50px);pointer-events:none;z-index:-1;}
+
+  html, body{
+    width:100%;
+    min-height:100%;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+    color-scheme:light;
+  }
+
+  @media (max-width: 600px){
+    body{padding:10px;background:#f2eefb;}
+    .container{width:100%;max-width:100%;}
+    .header{padding:16px 14px;border-radius:12px;flex-direction:column-reverse;align-items:stretch;text-align:right;gap:10px;}
+    .header h1{font-size:1rem;line-height:1.65;}
+    .header p{font-size:0.76rem;line-height:1.6;}
+    #timer{align-self:center;min-width:100px;width:auto;padding:8px 16px;font-size:1.2rem;}
+    .card{padding:16px 12px;border-radius:12px;}
+    #start-screen{padding:24px 14px;border-radius:12px;}
+    #start-screen input{max-width:none;width:100%;}
+    .exam-info{gap:8px;font-size:0.78rem;}
+    .exam-info span{padding:6px 10px;max-width:100%;}
+    .q-text{font-size:1rem;line-height:1.85;overflow-wrap:anywhere;}
+    .option{padding:12px 10px;font-size:0.94rem;line-height:1.65;align-items:flex-start;overflow-wrap:anywhere;}
+    .option input{flex:0 0 auto;margin-top:4px;}
+    .q-number{margin-left:6px;padding:0 9px;height:30px;line-height:30px;font-size:0.82rem;}
+    .q-type-badge{padding:4px 8px;font-size:0.7rem;margin-right:0;}
+    textarea.essay-input{min-height:180px;font-size:16px;}
+    .nav-bar{gap:8px;}
+    .nav-bar button, #start-btn{flex:1;min-width:0;padding:12px 10px;font-size:0.92rem;}
+    .score-card{padding:22px 12px;}
+    .score-num{font-size:2.5rem;}
+    .action-buttons{flex-direction:column;}
+    .action-buttons button{width:100%;padding:12px 10px;font-size:0.9rem;}
+    #pdf-report{width:750px;}
+  }
+
+  .sec-hdr{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border-radius:14px;padding:14px 18px;margin:22px 0 12px;font-weight:900;font-size:1.05rem;line-height:1.7;}
+  .sub-hdr{background:#efe9fb;color:var(--primary-dark);border-radius:12px;padding:10px 16px;margin:16px 0 10px;font-weight:700;border-right:5px solid var(--primary);line-height:1.7;}
+  .mk{display:inline-block;background:#fff4e6;color:#d9480f;border-radius:14px;padding:2px 10px;font-size:0.76rem;font-weight:700;margin-right:6px;}
+  .answer-line.model{background:#eef6ff;color:#1c4f8a;font-weight:500;white-space:pre-wrap;line-height:1.8;}
+  #timer-float{position:fixed;top:10px;left:10px;z-index:99;background:var(--primary);color:#fff;padding:6px 14px;border-radius:20px;font-weight:900;font-size:1rem;box-shadow:0 3px 10px rgba(0,0,0,.25);display:none;direction:ltr;}
+  #timer-float.warn{background:#e03131;}
+  textarea.essay-input{min-height:110px;}
+  textarea.short-input{min-height:70px;}
+  .submit-box{text-align:center;margin:24px 0 40px;}
+  .rules{text-align:right;background:#f7f3ff;border-radius:12px;padding:12px 18px;line-height:2;font-size:.92rem;color:var(--text);}
+.fix-box{display:none;margin-top:14px;}
+  .fix-box label{display:block;font-weight:700;color:#d9480f;margin-bottom:6px;font-size:.92rem;}
+</style>
+</head>
+<body>
+<div id="timer-float">70:00</div>
+<div class="container">
+  <div class="header">
+    <div id="timer">70:00</div>
+    <div>
+      <p style="margin:0 0 4px;font-size:0.85rem;font-weight:700;opacity:0.9;direction:ltr;text-align:right;">Prepared by Eng.Marco Edwer</p>
+      <h1>امتحان شامل على الدرس 5-2: تنظيف البيانات وتحويلها</h1>
+    </div>
+  </div>
+  <div id="start-screen">
+    <h2>بيانات الطالب</h2>
+    <p>يرجى كتابة الاسم قبل بدء الامتحان</p>
+    <div id="name-warning">يرجى كتابة الاسم أولاً</div>
+    <input type="text" id="student-name" placeholder="الاسم">
+    <div class="exam-info">
+      <span>⏱ المدة: 70 دقيقة</span>
+      <span>💯 الدرجة الكلية: 70</span>
+      <span>🔘 الجزء الأول: 30 درجة (موضوعي)</span>
+      <span>✍️ الجزء الثاني: 40 درجة (مقالي + تصحيح الخطأ)</span>
+    </div>
+    <br>
+    <button id="start-btn">ابدأ الامتحان</button>
+  </div>
+  <div class="progress-wrap" style="display:none;"><div id="progress-bar"></div></div>
+  <div class="progress-label" id="progress-label" style="display:none;"></div>
+  <div id="quiz-area"></div>
+  <div class="submit-box" id="submit-box" style="display:none;">
+    <div id="not-answered-warning" style="display:none;"></div>
+    <button class="btn-finish" id="submit-btn">إنهاء وتسليم الامتحان ✔</button>
+  </div>
+  <div class="results" id="results">
+    <div id="report-content">
+      <div class="score-card" style="padding:24px;">
+        <div id="score-emoji" style="font-size:3rem;line-height:1;margin-bottom:6px;"></div>
+        <div class="score-num" id="score-num"></div>
+        <div class="score-msg" id="score-msg"></div>
+        <div style="background:#fff3cd;border:2px solid #f0ad4e;border-radius:10px;padding:10px;margin:10px 0;font-weight:700;color:#7a4b00">⚠️ مهم: بعد تجهيز التقرير اضغط زر «إرسال التقرير PDF على واتساب» لإرسال إجاباتك إلى المعلم. (الملف يُحمَّل أيضًا على جهازك)</div><div class="action-buttons">
+          <button class="pdf-btn" id="download-pdf-btn" disabled>⬇️ تحميل التقرير PDF</button>
+          <button class="wa-btn" id="send-wa-btn">📱 إرسال التقرير PDF على واتساب</button>
+        </div>
+        <div id="send-status"></div>
+        <div id="pdf-open-wrap" style="display:none;margin-top:8px;font-size:0.9rem;"><a id="pdf-open-link" href="#" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">لو لم يُحمَّل الملف اضغط هنا لفتحه ثم احفظه</a></div>
+      </div>
+      <div id="review-area"></div>
+    </div>
+  </div>
+</div>
+<div id="pdf-report"></div>
+<script>
+window.scrollTo(0,0);
+const TEACHER_PHONE = "201275166855"; // رقم واتساب المستر
+const EXAM_TITLE = "امتحان شامل على الدرس 5-2: تنظيف البيانات وتحويلها";
+const LESSONS = {"5-2": "الدرس 5-2: تنظيف البيانات وتحويلها"};
+const questions = [{"type": "mcq", "hard": 0, "q": "المصطلح الدال على اكتشاف مشكلات البيانات وتصحيحها أو التعامل معها بطريقة مناسبة هو:", "options": ["تحويل البيانات", "تنظيف البيانات", "الربط", "التجميع"], "correct": 1, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": true, "lesson": "5-2", "no": 1, "short": false, "part": "الجزء الأول: الأسئلة الموضوعية — 30 درجة"}, {"type": "mcq", "hard": 0, "q": "المصطلح الدال على تعديل صيغ البيانات أو بنيتها لتناسب السؤال وطريقة التحليل هو:", "options": ["تنظيف البيانات", "الحصر الشامل", "تحويل البيانات", "القيمة المفقودة"], "correct": 2, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 2, "short": false}, {"type": "mcq", "hard": 0, "q": "المصطلح الدال على قيمة غائبة من البيانات هو:", "options": ["التكرار", "القيمة الشاذة", "التعويض", "القيمة المفقودة"], "correct": 3, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 3, "short": false}, {"type": "mcq", "hard": 0, "q": "المصطلح الدال على قيمة بعيدة عن باقي القيم هو:", "options": ["القيمة الشاذة", "القيمة المفقودة", "التعويض", "التوحيد القياسي"], "correct": 0, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 4, "short": false}, {"type": "mcq", "hard": 0, "q": "تأتي مرحلة التنظيف في تسلسل إعداد البيانات:", "options": ["قبل الجمع", "بعد التحويل وقبل التحليل", "بعد الجمع وقبل التحويل", "بعد التحليل مباشرة"], "correct": 2, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 5, "short": false}, {"type": "mcq", "hard": 1, "q": "في عمود به عدد قليل جدًا من الخلايا الفارغة، ولا يسبب حذف سجلاتها تحيزًا ولا خسارة مهمة، أي استجابة تُعد مناسبة؟", "options": ["حذف العمود كله", "حذف السجلات المعنية", "تحويل العمود إلى قيم شاذة", "إلغاء التحليل"], "correct": 1, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 6, "short": false}, {"type": "mcq", "hard": 1, "q": "رفض بعض المشاركين الإجابة عن سؤال في استبيان، وكان الرفض نفسه ذا معنى. الاستجابة الأنسب:", "options": ["حذف جميع الإجابات", "ملء الفراغات بالمتوسط دون أي إشارة", "استبدالها بأرقام عشوائية", "إنشاء مؤشر أو فئة تدل على أن القيمة كانت مفقودة"], "correct": 3, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 7, "short": false}, {"type": "mcq", "hard": 1, "q": "أي عبارة عن التعويض بالمتوسط صحيحة؟", "options": ["لا يؤثر في التوزيع مطلقًا", "يناسب كل حالات الفقد", "قد يغير توزيع البيانات ويقلل التباين، خاصة إذا كان الفقد كبيرًا", "يضيف معلومات جديدة من الواقع"], "correct": 2, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 8, "short": false}, {"type": "mcq", "hard": 1, "q": "ظهرت في البيانات قيمة بعيدة جدًا عن باقي القيم. ما الخطوة الأولى الأنسب؟", "options": ["حذفها فورًا", "استبدالها بالمتوسط", "تجاهلها", "التحقق من مصدرها وتعريف المتغير لتحديد سببها"], "correct": 3, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 9, "short": false}, {"type": "mcq", "hard": 1, "q": "ثبت بعد التحقق أن إدخال «9999 ساعة» لوقت الشاشة كان خطأ في الكتابة. هذه القيمة تُعد:", "options": ["قيمة حقيقية نادرة", "قيمة شاذة ناتجة عن خطأ (قيمة غير طبيعية)", "بيانات ثانوية", "سجلًا مكررًا"], "correct": 1, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 10, "short": false}, {"type": "mcq", "hard": 1, "q": "إذا ثبت أن القيمة الشاذة ناتجة عن خطأ في الإدخال أو القياس، فالإجراء المناسب:", "options": ["الاحتفاظ بها دائمًا", "مضاعفتها", "تصحيح القيمة أو حذفها", "تحويلها إلى نص"], "correct": 2, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 11, "short": false}, {"type": "mcq", "hard": 1, "q": "يوم مبيعات ضخم في متجر (مثل يوم تخفيضات) ثبتت صحته. الإجراء الأنسب:", "options": ["حذفه لأنه بعيد عن باقي القيم", "استبداله بالصفر", "اعتباره سجلًا مكررًا", "الاحتفاظ به من حيث المبدأ وتقرير التعامل معه وفق سؤال التحليل"], "correct": 3, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 12, "short": false}, {"type": "mcq", "hard": 1, "q": "متى يُحذف سجل يبدو مكررًا؟", "options": ["إذا تشابهت بعض قيمه فقط", "بعد التأكد أنه تكرار غير مقصود لنفس الملاحظة أو الحدث", "دائمًا فور ظهوره", "إذا كان في آخر الجدول"], "correct": 1, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 13, "short": false}, {"type": "mcq", "hard": 0, "q": "تحويل الأرقام المخزنة كنصوص (مثل «١٢٣») إلى قيم رقمية (123) يُعد:", "options": ["تغيير نوع البيانات (من نص إلى رقم)", "توحيد صيغة التاريخ", "التجميع", "التوحيد القياسي"], "correct": 0, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 14, "short": false}, {"type": "mcq", "hard": 0, "q": "تحويل البيانات إلى نطاق من 0 إلى 1 باستخدام حديها الأدنى والأعلى يسمى:", "options": ["التوحيد القياسي", "تحجيم Min–Max", "الربط", "التحويل المحوري"], "correct": 1, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 15, "short": false}, {"type": "mcq", "hard": 1, "q": "أي عبارة عن التوحيد القياسي صحيحة؟", "options": ["يطرح المتوسط من كل قيمة ثم يقسم على الانحراف المعياري فيصبح متوسط البيانات 0 وانحرافها المعياري 1", "يحول البيانات إلى نطاق من 0 إلى 1 دائمًا", "يلزم لكل تحليل", "يحذف القيم المفقودة"], "correct": 0, "title": "اختر الإجابة الصحيحة (16 درجة — درجة لكل سؤال)", "first": false, "lesson": "5-2", "no": 16, "short": false}, {"type": "tfc", "hard": 1, "q": "قد تختلف طريقة الإصلاح المناسبة بحسب نوع المشكلة وسؤال التحليل، ولا توجد سلسلة إصلاح واحدة تناسب كل البيانات.", "correct": true, "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": true, "lesson": "5-2", "no": 17, "short": false}, {"type": "tfc", "hard": 1, "q": "جميع القيم الشاذة أخطاء في الإدخال أو القياس، لذلك يجب حذفها دائمًا.", "correct": false, "fix": "القيم الشاذة قد تكون أخطاء وقد تكون قيمًا حقيقية نادرة؛ لذلك يُحدَّد السبب أولًا ولا تُحذف القيمة الصحيحة لمجرد بعدها عن الباقي.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 18, "short": false}, {"type": "tfc", "hard": 1, "q": "تحويل نص رقمي إلى رقم وتوحيد صيغة التاريخ عملية واحدة لا فرق بينهما.", "correct": false, "fix": "تغيير نوع البيانات (مثل تحويل نص إلى رقم) يختلف عن توحيد الصيغ أو الترميز (مثل توحيد كتابة التاريخ)؛ وقد تحتاج البيانات إلى أحدهما أو كليهما.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 19, "short": false}, {"type": "tfc", "hard": 1, "q": "قد يعامل البرنامج القيم المتشابهة على أنها مختلفة إذا اختلفت صيغها أو ترميزاتها.", "correct": true, "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 20, "short": false}, {"type": "tfc", "hard": 1, "q": "السجلات المتشابهة ظاهريًا هي دائمًا تكرار غير مقصود ويجب حذفها فورًا.", "correct": false, "fix": "لا يُحذف سجل مكرر ظاهريًا إلا بعد التأكد أنه تكرار غير مقصود لنفس الملاحظة أو الحدث؛ فقد تمثل السجلات المتشابهة أحداثًا حقيقية منفصلة.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 21, "short": false}, {"type": "tfc", "hard": 1, "q": "التعويض بالمتوسط آمن دائمًا ولا يحتاج إلى فحص أثره في النتائج.", "correct": false, "fix": "قد يغير التعويض البسيط بالمتوسط توزيع البيانات ويقلل التباين، خاصة إذا كان الفقد كبيرًا؛ لذلك يجب فحص أثر الطريقة في التوزيع والنتائج.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 22, "short": false}, {"type": "tfc", "hard": 1, "q": "قد يكون للغياب نفسه معنى، مثل رفض شخص الإجابة عن سؤال، فيوضع مؤشر أو فئة تدل على ذلك.", "correct": true, "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 23, "short": false}, {"type": "tfc", "hard": 1, "q": "تحجيم Min–Max والتوحيد القياسي مطلوبان في كل تحليل للبيانات.", "correct": false, "fix": "يُستخدم التحجيم عندما تكون الخوارزمية حساسة للمقياس، وليس مطلوبًا لكل تحليل.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 24, "short": false}, {"type": "tfc", "hard": 1, "q": "الربط يدمج بيانات من جداول متعددة باستخدام مفتاح أو شرط مطابق.", "correct": true, "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 25, "short": false}, {"type": "tfc", "hard": 1, "q": "التجميع هو تحويل البيانات من شكل طويل إلى شكل عريض (جدول صفوف × أعمدة).", "correct": false, "fix": "هذا وصف التحويل المحوري (Pivot)؛ أما التجميع فهو حساب المجاميع والمتوسطات ونحوها لكل مجموعة وتلخيصها.", "title": "صح أم خطأ مع تصحيح الخطأ — لكل عبارة درجتان: ضع (صح) أو (خطأ)؛ وإذا اخترت (خطأ) فاكتب التصحيح في الصندوق الذي يظهر. العبارة الصحيحة تأخذ درجتين عند الحكم الصحيح، والعبارة الخاطئة تأخذ درجة للحكم ودرجة للتصحيح (تُصحَّح يدويًا ضمن الجزء الثاني) — 20 درجة", "first": false, "lesson": "5-2", "no": 26, "short": false}, {"type": "essay", "kind": "term", "q": "المعالجة التي تملأ الأجزاء المفقودة من البيانات بقيم بديلة مثل الوسيط أو المتوسط.", "model": "التعويض", "marks": 1, "short": true, "first": true, "title": "اكتب المصطلح العلمي الدال على كل عبارة (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 27, "part": "الجزء الثاني: الأسئلة المقالية وتصحيح الخطأ — 40 درجة"}, {"type": "essay", "kind": "term", "q": "معالجة تحوّل البيانات إلى صيغة متوسطها 0 وانحرافها المعياري 1.", "model": "التوحيد القياسي", "marks": 1, "short": true, "first": false, "title": "اكتب المصطلح العلمي الدال على كل عبارة (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 28}, {"type": "essay", "kind": "term", "q": "عملية تربط مجموعات بيانات متعددة عبر مفتاح أو عنصر مشترك.", "model": "الربط", "marks": 1, "short": true, "first": false, "title": "اكتب المصطلح العلمي الدال على كل عبارة (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 29}, {"type": "essay", "kind": "term", "q": "عملية تحسب المجاميع والمتوسطات ونحوها لكل مجموعة وتلخصها.", "model": "التجميع", "marks": 1, "short": true, "first": false, "title": "اكتب المصطلح العلمي الدال على كل عبارة (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 30}, {"type": "essay", "kind": "define", "q": "تنظيف البيانات", "model": "اكتشاف مشكلات البيانات (القيم المفقودة والشاذة والمكررة) وتصحيحها أو التعامل معها بطريقة مناسبة.", "marks": 1, "short": true, "first": true, "title": "عرّف المصطلحات الآتية (4 درجات — درجة لكل مصطلح)", "lesson": "5-2", "no": 31}, {"type": "essay", "kind": "define", "q": "القيمة الشاذة", "model": "قيمة بعيدة عن معظم القيم، وليست خطأ بالضرورة؛ فقد تنتج عن خطأ إدخال أو قياس وقد تكون قيمة حقيقية نادرة.", "marks": 1, "short": true, "first": false, "title": "عرّف المصطلحات الآتية (4 درجات — درجة لكل مصطلح)", "lesson": "5-2", "no": 32}, {"type": "essay", "kind": "define", "q": "التحويل المحوري (Pivot)", "model": "تحويل البيانات بين شكل طويل وعريض وفق صفوف وأعمدة محددة، مثل إعادة تشكيل التاريخ والمنتج والمبيعات إلى جدول «التاريخ × المنتج».", "marks": 1, "short": true, "first": false, "title": "عرّف المصطلحات الآتية (4 درجات — درجة لكل مصطلح)", "lesson": "5-2", "no": 33}, {"type": "essay", "kind": "define", "q": "تحجيم Min–Max", "model": "تحويل البيانات إلى نطاق من 0 إلى 1 باستخدام حديها الأدنى والأعلى، لوضع المتغيرات في نطاقات متقاربة عندما تحتاج الخوارزمية إلى ذلك.", "marks": 1, "short": true, "first": false, "title": "عرّف المصطلحات الآتية (4 درجات — درجة لكل مصطلح)", "lesson": "5-2", "no": 34}, {"type": "essay", "kind": "fill", "q": "تتقدم البيانات عبر تسلسل: ........ ثم ........ ثم ........ ثم ........", "model": "الجمع — التنظيف — التحويل — التحليل", "marks": 1, "short": true, "first": true, "title": "أكمل ما يأتي (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 35}, {"type": "essay", "kind": "fill", "q": "من استجابات القيم المفقودة: ........ أو ........ أو وضع ........", "model": "الحذف — التعويض — علامة (مؤشر)", "marks": 1, "short": true, "first": false, "title": "أكمل ما يأتي (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 36}, {"type": "essay", "kind": "fill", "q": "من أنواع تحويل البيانات: التحويل من ........ إلى رقم، وتوحيد صيغة ........، وتوحيد طريقة ........", "model": "نص — التاريخ — الكتابة", "marks": 1, "short": true, "first": false, "title": "أكمل ما يأتي (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 37}, {"type": "essay", "kind": "fill", "q": "من عمليات إعادة تشكيل البيانات: ........ و ........ و ........", "model": "التحويل المحوري (Pivot) — الربط — التجميع", "marks": 1, "short": true, "first": false, "title": "أكمل ما يأتي (4 درجات — درجة لكل فقرة)", "lesson": "5-2", "no": 38}, {"type": "essay", "kind": "compare", "q": "قارن بين «الحذف» و«التعويض» في التعامل مع القيم المفقودة من حيث: الوصف، ومتى يناسب كل منهما. [3 درجات]", "model": "الحذف: إزالة سجل أو متغير إذا كان ذلك مناسبًا ولا يفقد معلومات مهمة أو يسبب تحيزًا؛ ويناسب عندما يكون الفقد قليلًا وفقد السجلات لا يسبب تحيزًا أو خسارة مهمة — (1.5).\nالتعويض: تقدير قيمة بديلة بطريقة مناسبة مثل الوسيط أو أكثر تقدمًا؛ ويُختار بعد فهم سبب الفقد ونمطه وطريقة التحليل، مع فحص أثره في التوزيع والنتائج — (1.5).", "marks": 3, "short": false, "first": true, "title": "قارن (6 درجات — 3 درجات لكل مقارنة)", "lesson": "5-2", "no": 39}, {"type": "essay", "kind": "compare", "q": "قارن بين «تحجيم Min–Max» و«التوحيد القياسي» من حيث: الناتج، والغرض. [3 درجات]", "model": "تحجيم Min–Max: يحوّل البيانات إلى نطاق من 0 إلى 1 باستخدام حديها؛ وغرضه وضع المتغيرات في نطاقات متقاربة عندما تحتاج الخوارزمية إلى ذلك — (1.5).\nالتوحيد القياسي: يطرح المتوسط من كل قيمة ثم يقسم على الانحراف المعياري فيصبح المتوسط 0 والانحراف المعياري 1؛ وغرضه التعبير عن بُعد القيمة عن المتوسط بوحدات من الانحراف المعياري، مع اعتماد التفسير على شكل التوزيع — (1.5).", "marks": 3, "short": false, "first": false, "title": "قارن (6 درجات — 3 درجات لكل مقارنة)", "lesson": "5-2", "no": 40}, {"type": "essay", "kind": "why", "q": "علّل: لا يجوز حذف قيمة شاذة لمجرد أنها بعيدة عن باقي القيم. [3 درجات]", "model": "لأن القيمة الشاذة ليست خطأ بالضرورة، فقد تكون قيمة حقيقية نادرة (1)، ولذلك يجب التحقق من مصدرها وتعريف المتغير لتحديد سببها قبل تعديلها (1)، وإذا كانت صحيحة فيُقرَّر التعامل معها وفق سؤال التحليل وبسبب تحليلي واضح، لأن حذفها قد يفقد معلومة حقيقية ويشوّه النتائج (1).", "marks": 3, "short": false, "first": true, "title": "علّل (3 درجات)", "lesson": "5-2", "no": 41}, {"type": "essay", "kind": "explain", "q": "جمع زميلك استبيانًا عن وقت الشاشة اليومي، ووجد أن 70% من خلايا أحد الأعمدة فارغة، فاقترح أن يملأها كلها بمتوسط العمود «ليبدو الجدول مكتملًا». ناقش اقتراحه موضحًا: المشكلة فيه، وكيف قد يشوّه التحليل، وما الخيارات الأخرى، وما الذي قد يغيّر اختيارك. [6 درجات]", "model": "• المشكلة: ملء عدد كبير جدًا من القيم بمتوسط واحد يخترع بيانات بدل أن يعالج الفقد، ويتجاهل سبب الفقد ونمطه — (1.5).\n• التشويه: قد يغيّر توزيع البيانات ويقلل التباين خاصة إذا كان الفقد كبيرًا، فتبدو النتائج أكثر اتساقًا مما هي عليه في الواقع — (1.5).\n• الخيارات الأخرى: وضع علامة تدل على الفقد، أو الحذف إذا كان لا يفقد معلومات مهمة أو يسبب تحيزًا، أو التعويض بطريقة مناسبة بعد فهم السبب والنمط وفحص أثره في النتائج — (1.5).\n• ما يغيّر الاختيار: سبب الفقد ونمطه وغرض التحليل؛ فإذا كان الغياب نفسه يحمل معنى (مثل رفض الإجابة) فالأنسب وضع علامة — (1.5).", "marks": 6, "short": false, "first": true, "title": "اشرح وناقش (6 درجات)", "lesson": "5-2", "no": 42}, {"type": "essay", "kind": "apply", "q": "[موقف] يسرد جدول مبيعات متجر مبيعات كل يوم للمنتجات A وB وC في صفوف منفصلة (التاريخ، المنتج، المبيعات). يريد المدير صفًا واحدًا لكل يوم مع عمود لكل منتج، كما يريد الإجمالي الشهري لكل منتج، ولديه جدول آخر فيه اسم المنتج وسعره برقم المنتج.\n(أ) سمِّ العملية المطلوبة للحصول على صف لكل يوم وعمود لكل منتج. (درجة)\n(ب) سمِّ العملية المطلوبة للحصول على الإجمالي الشهري لكل منتج. (درجة)\n(ج) سمِّ العملية المطلوبة لدمج جدول المبيعات بجدول الأسعار، ولماذا نحتاج إلى عنصر مشترك؟ (درجة)", "model": "(أ) التحويل المحوري (Pivot) — (1).\n(ب) التجميع (حساب المجموع لكل منتج في كل شهر) — (1).\n(ج) الربط؛ لأنه يدمج الجداول باستخدام مفتاح أو شرط مطابق مثل «رقم المنتج» حتى تُطابَق كل مبيعات بسعر منتجها الصحيح — (1).", "marks": 3, "short": false, "first": true, "title": "طبّق (7 درجات)", "lesson": "5-2", "no": 43}, {"type": "essay", "kind": "apply", "q": "[حضّر البيانات] جمع صفك استبيانًا عن وقت الشاشة اليومي، فوجدت: بعض الخلايا فارغة، وإدخالًا واحدًا يقرأ «9999» ساعة، والتواريخ مكتوبة بثلاث صيغ مختلفة (مثل 2026/4/1 و01-04-2026 و1 Apr 2026)، وصفين يبدوان متطابقين تمامًا.\n(أ) صنّف المشكلات الأربع: قيمة مفقودة، أم قيمة شاذة، أم تكرار، أم مشكلة صيغة؟ (درجة)\n(ب) ماذا تفعل قبل تصحيح «9999» أو حذفها؟ (درجة)\n(ج) ما الذي تتأكد منه قبل حذف أحد الصفين المتطابقين؟ (درجة)\n(د) ما تحويل الصيغة المطلوب لتجميع التواريخ؟ وهل يلزم تحجيم عمود وقت الشاشة؟ (درجة)", "model": "(أ) الخلايا الفارغة: قيمة مفقودة؛ «9999»: قيمة شاذة؛ التواريخ: مشكلة صيغة؛ الصفان المتطابقان: تكرار محتمل — (1).\n(ب) أتحقق من مصدرها وتعريف المتغير، فقد تكون خطأ إدخال أو وحدة مختلفة أو رمزًا ذا معنى؛ ثم أصحّحها أو أحذفها إن ثبت أنها خطأ — (1).\n(ج) أتأكد أنه تكرار غير مقصود لنفس الملاحظة أو الحدث، وليس حدثين حقيقيين منفصلين — (1).\n(د) توحيد صيغة التاريخ في صيغة واحدة (مثل 2026-04-01)؛ والتحجيم ليس مطلوبًا لكل تحليل، ويُستخدم فقط إذا كانت الخوارزمية حساسة للمقياس (Min–Max أو التوحيد القياسي) — (1).", "marks": 4, "short": false, "first": false, "title": "طبّق (7 درجات)", "lesson": "5-2", "no": 44}];
+
+const TOTAL_TIME = 70 * 60; // 70 دقيقة
+let timeLeft = TOTAL_TIME, timerInterval, examStartTimestamp = null, submitted = false, studentName = "";
+const userAnswers = new Array(questions.length).fill(null);
+const fixAnswers = {};
+const KIND = {term:"اكتب المصطلح",define:"عرّف",fill:"أكمل",compare:"قارن",why:"علّل",apply:"طبّق",explain:"ناقش"};
+
+function typeBadge(item){
+  if(item.type==="mcq") return '<span class="q-type-badge badge-mcq">اختر</span>';
+  if(item.type==="tf") return '<span class="q-type-badge badge-tf">صح أم خطأ</span>';
+  if(item.type==="tfc") return '<span class="q-type-badge badge-tf">صح أم خطأ + صحّح</span><span class="mk">درجتان</span>';
+  return '<span class="q-type-badge badge-essay">'+KIND[item.kind]+'</span><span class="mk">'+item.marks+' درجة</span>';
+}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function renderAll(){
+  const area=document.getElementById('quiz-area'); area.innerHTML='';
+  questions.forEach((item,idx)=>{
+    if(item.first){
+      if(item.part){ const h=document.createElement('div'); h.className='sec-hdr'; h.textContent=item.part; area.appendChild(h); }
+      const s=document.createElement('div'); s.className='sub-hdr'; s.textContent=item.title; area.appendChild(s);
+    }
+    const card=document.createElement('div'); card.className='card'; card.id='card-'+idx;
+    let body='';
+    if(item.type==='mcq'){
+      body='<div class="options">'+item.options.map((o,i)=>`<label class="option" data-o="${i}"><input type="radio" name="q${idx}"><span>${esc(o)}</span></label>`).join('')+'</div>';
+    } else if(item.type==='tf' || item.type==='tfc'){
+      body='<div class="options"><label class="option" data-o="true"><input type="radio" name="q'+idx+'"><span>✔️ صح</span></label><label class="option" data-o="false"><input type="radio" name="q'+idx+'"><span>❌ خطأ</span></label></div>';
+    } else {
+      body=`<textarea class="essay-input ${item.short?'short-input':''}" id="essay-${idx}" placeholder="اكتب إجابتك هنا..."></textarea>`;
+    }
+    if(item.type==='tfc') body+='<div class="fix-box" id="fix-box-'+idx+'"><label>✏️ صحّح الخطأ في العبارة:</label><textarea class="essay-input short-input" id="fix-'+idx+'" placeholder="اكتب العبارة الصحيحة أو صحّح الجزء الخاطئ..."></textarea></div>';
+    card.innerHTML=`<div>${typeBadge(item)}<span class="q-number">${item.no}</span></div><div class="q-text">${esc(item.q).replace(/\n/g,'<br>')}</div>${body}`;
+    area.appendChild(card);
+    if(item.type==='essay'){
+      card.querySelector('textarea').addEventListener('input',function(){userAnswers[idx]=this.value;updateProgress();});
+    } else {
+      card.querySelectorAll('.option').forEach(opt=>opt.addEventListener('click',function(){
+        const v=this.dataset.o; userAnswers[idx]=(item.type==='tf'||item.type==='tfc')?(v==='true'):parseInt(v); if(item.type==='tfc'){ const fb=document.getElementById('fix-box-'+idx); if(fb) fb.style.display=(v==='false')?'block':'none'; }
+        card.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));
+        this.classList.add('selected'); this.querySelector('input').checked=true;
+        card.classList.remove('unanswered'); updateProgress();
+      }));
+    }
+    if(item.type==='tfc'){ const ta=document.getElementById('fix-'+idx); ta.addEventListener('input',function(){ fixAnswers[idx]=this.value; card.classList.remove('unanswered'); updateProgress(); }); }
+  });
+  updateProgress();
+}
+function isAnswered(i){const a=userAnswers[i], t=questions[i].type; if(t==='essay') return a&&a.trim()!==''; if(t==='tfc') return a!==null&&a!==undefined&&(a===true||(fixAnswers[i]||'').trim()!==''); return a!==null&&a!==undefined;}
+function updateProgress(){
+  let n=0; questions.forEach((_,i)=>{if(isAnswered(i))n++;});
+  document.getElementById('progress-bar').style.width=(n/questions.length*100)+'%';
+  document.getElementById('progress-label').textContent=`تمت الإجابة عن ${n} من ${questions.length} سؤالًا`;
+}
+
+let audioCtx = null;
+function initAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+}
+function playTick(freq, duration){
+  if(!audioCtx) return;
+  try{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }catch(e){}
+}
+
+function formatTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = (sec%60).toString().padStart(2,'0');
+  return m + ':' + s;
+}
+
+
+function startTimer(){
+  const el=document.getElementById('timer'), fl=document.getElementById('timer-float');
+  examStartTimestamp=examStartTimestamp||Date.now();
+  function tick(){
+    if(submitted) return;
+    timeLeft=Math.max(0,TOTAL_TIME-Math.floor((Date.now()-examStartTimestamp)/1000));
+    el.textContent=fl.textContent=formatTime(timeLeft);
+    if(timeLeft<=300){el.classList.add('warn');fl.classList.add('warn');}
+    if(timeLeft<=60&&timeLeft>0) playTick(500+(60-timeLeft)*10,timeLeft<=10?0.18:0.1);
+    if(timeLeft<=0){clearInterval(timerInterval);finishExam(true);}
+  }
+  tick(); timerInterval=setInterval(tick,1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!submitted)tick();});
+}
+
+let finalA=0, finalAMax=0, wrongQuestionNumbers=[], examDurationText='', essayAnswersList=[];
+function finishExam(auto){
+  if(submitted) return; submitted=true; clearInterval(timerInterval);
+  const elapsed=Math.min(TOTAL_TIME,Math.floor((Date.now()-examStartTimestamp)/1000));
+  examDurationText=formatTime(elapsed);
+  const rv=document.getElementById('review-area'); rv.innerHTML='';
+  let score=0,max=0,wMax=0; wrongQuestionNumbers=[]; essayAnswersList=[];
+  questions.forEach((item,idx)=>{
+    const a=userAnswers[idx], div=document.createElement('div'), label=`سؤال ${item.no}`;
+    const head=`<div>${typeBadge(item)}<span class="q-number">${label}</span></div><div class="q-lesson">${LESSONS[item.lesson]}</div><div class="q-text">${esc(item.q).replace(/\n/g,'<br>')}</div>`;
+    if(item.type==='essay'){
+      wMax+=item.marks; div.className='card review-item essay';
+      const txt=(a&&a.trim()!=='')?a:'لم تتم الإجابة';
+      essayAnswersList.push({num:label,q:item.q,a:txt,model:item.model,marks:item.marks});
+      div.innerHTML=head+`<div class="answer-line essay">إجابة الطالب: ${esc(txt)}</div><div class="answer-line model">نموذج الإجابة (${item.marks} درجة):\n${esc(item.model)}</div>`;
+    } else {
+      const wgt=(item.type==='tfc'&&item.correct)?2:1; max+=wgt; const ok=a===item.correct; if(ok)score+=wgt; else wrongQuestionNumbers.push(label);
+      const fmt=v=>item.type==='mcq'?(v===null?'لم تتم الإجابة':item.options[v]):(v===null?'لم تتم الإجابة':(v?'صح':'خطأ'));
+      const corr=item.type==='mcq'?item.options[item.correct]:(item.correct?'صح':'خطأ');
+      div.className='card review-item'+(ok?'':' wrong');
+      let extra=''; if(item.type==='tfc'){ if(item.correct===false){ wMax+=1; const ft=(fixAnswers[idx]||'').trim(); const fx=(a===false&&ft)?ft:'لم تتم الإجابة'; essayAnswersList.push({num:label+' (تصحيح الخطأ)',q:item.q,a:fx,model:item.fix,marks:1}); extra=`<div class="answer-line essay">تصحيح الطالب: ${esc(fx)}</div><div class="answer-line model">نموذج التصحيح (1 درجة):\n${esc(item.fix)}</div>`; } else { extra='<div class="answer-line model">عبارة صحيحة — لا تحتاج إلى تصحيح (الدرجتان للحكم الصحيح).</div>'; } }
+      div.innerHTML=head+(ok?`<div class="answer-line correct">الإجابة: ${esc(fmt(a))} ✓</div>`:`<div class="answer-line wrong">إجابة الطالب: ${esc(fmt(a))} ✗</div><div class="answer-line correct">الإجابة الصحيحة: ${esc(corr)}</div>`)+extra;
+    }
+    rv.appendChild(div);
+  });
+  finalA=score; finalAMax=max;
+  const pct=Math.round(score/max*100);
+  document.getElementById('score-num').textContent=`الجزء الأول: ${score} / ${max}`;
+  let msg,em; if(pct>=90){msg='ممتاز! أداء رائع';em='🏆';} else if(pct>=75){msg='جيد جدًا';em='😄';} else if(pct>=50){msg='جيد، يحتاج إلى مزيد من المراجعة';em='🙂';} else {msg='يُنصح بمراجعة الدروس من البداية';em='😕';}
+  document.getElementById('score-emoji').textContent=em;
+  document.getElementById('score-msg').innerHTML=`الاسم: <strong>${esc(studentName)}</strong><br>التاريخ: ${new Date().toLocaleDateString('ar-EG')}<br>الوقت المستغرق: <strong>${examDurationText}</strong> من أصل 70:00<br>الجزء الأول (موضوعي): ${pct}% — ${msg}<br>الجزء الثاني (مقالي): من ${wMax} درجة — يُصحَّح يدويًا بمقارنة إجابتك بنموذج الإجابة أسفل كل سؤال.${auto?'<br><strong style="color:var(--wrong);">تم تسليم الامتحان تلقائيًا لانتهاء الوقت</strong>':''}`;
+  ['quiz-area','submit-box'].forEach(i=>document.getElementById(i).style.display='none');
+  document.getElementById('timer-float').style.display='none';
+  document.querySelector('.progress-wrap').style.display='none'; document.getElementById('progress-label').style.display='none';
+  document.getElementById('results').style.display='block'; window.scrollTo({top:0,behavior:'auto'});
+  setTimeout(preparePdf,400);
+}
+
+function buildWhatsAppSummaryText(){
+  const d='----------------------', L=[];
+  L.push('*تقرير '+EXAM_TITLE+'*','*Prepared by Eng.Marco Edwer*',d);
+  L.push(`*الاسم:* ${studentName}`,`*التاريخ:* ${new Date().toLocaleDateString('ar-EG')}`,`*الوقت المستغرق:* ${examDurationText} من أصل 70:00`);
+  L.push(`*الجزء الأول (موضوعي):* ${finalA} / ${finalAMax}`);
+  L.push(wrongQuestionNumbers.length?`*الفقرات الخاطئة:* ${wrongQuestionNumbers.join('، ')}`:'*لا توجد أخطاء في الجزء الموضوعي*',d,'*إجابات الجزء المقالي (40 درجة — للتصحيح اليدوي):*');
+  essayAnswersList.forEach(e=>{L.push(`${e.num} [${e.marks}]: ${e.q}`,`الإجابة: ${e.a}`,'. . .');});
+  L.push(d,'تفاصيل كل الأسئلة ونموذج الإجابة مرفقة في ملف PDF.');
+  return L.join('\n');
+}
+
+// ===== إنشاء ملف PDF (مقسّم إلى أجزاء صغيرة ليعمل على الموبايل والتابلت) =====
+let pdfBlob=null, pdfFileName='', pdfUrl='', pdfPromise=null, pdfAutoTried=false;
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function setPdfStatus(t){ const el=document.getElementById('send-status'); if(el) el.textContent=t; }
+function nextFrame(){ return new Promise(r=>setTimeout(r,30)); }
+
+async function buildPdfBlob(onProgress){
+  const wrapper=document.getElementById('pdf-report');
+  wrapper.innerHTML='';
+  const clone=document.getElementById('report-content').cloneNode(true);
+  clone.querySelectorAll('.action-buttons,#send-status,#pdf-open-wrap').forEach(e=>e.remove());
+  wrapper.appendChild(clone);
+
+  const blocks=[clone.querySelector('.score-card'), ...clone.querySelectorAll('.review-item')].filter(Boolean);
+  const { jsPDF } = window.jspdf;
+  const pdf=new jsPDF('p','mm','a4');
+  const PW=210, PH=297, M=8, CW=PW-2*M, BOTTOM=PH-M;
+  let y=M;
+
+  for(let i=0;i<blocks.length;i++){
+    if(onProgress) onProgress(i+1,blocks.length);
+    await nextFrame();
+    const canvas=await html2canvas(blocks[i],{scale:1.6,backgroundColor:'#ffffff',useCORS:true});
+    const h=canvas.height*CW/canvas.width;
+    if(h<=BOTTOM-M){
+      if(y+h>BOTTOM){ pdf.addPage(); y=M; }
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.85),'JPEG',M,y,CW,h);
+      y+=h+3;
+    } else {
+      // عنصر أطول من صفحة كاملة: يُقسَّم إلى شرائح
+      const pxPerMm=canvas.width/CW, slicePx=Math.floor((BOTTOM-M)*pxPerMm);
+      for(let sy=0; sy<canvas.height; sy+=slicePx){
+        const sh=Math.min(slicePx,canvas.height-sy);
+        const part=document.createElement('canvas'); part.width=canvas.width; part.height=sh;
+        part.getContext('2d').drawImage(canvas,0,sy,canvas.width,sh,0,0,canvas.width,sh);
+        const ph=sh/pxPerMm;
+        if(y+ph>BOTTOM){ pdf.addPage(); y=M; }
+        pdf.addImage(part.toDataURL('image/jpeg',0.85),'JPEG',M,y,CW,ph);
+        y+=ph+3; part.width=part.height=0;
+      }
+    }
+    canvas.width=canvas.height=0;
+  }
+  wrapper.innerHTML='';
+  return pdf.output('blob');
+}
+
+function preparePdf(){
+  if(pdfPromise) return pdfPromise;
+  pdfFileName=('تقرير_'+(studentName||'طالب').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.pdf');
+  setPdfStatus('⏳ جاري تجهيز ملف PDF... (قد يستغرق دقيقة، لا تغلق الصفحة)');
+  pdfPromise=buildPdfBlob((n,t)=>setPdfStatus('⏳ جاري تجهيز ملف PDF... '+n+' / '+t))
+    .then(blob=>{
+      pdfBlob=blob;
+      try{ pdfUrl=URL.createObjectURL(blob); }catch(e){}
+      const wrap=document.getElementById('pdf-open-wrap');
+      const link=document.getElementById('pdf-open-link');
+      if(wrap&&link&&pdfUrl){ link.href=pdfUrl; wrap.style.display='block'; }
+      document.getElementById('download-pdf-btn').disabled=false;
+      if(!IS_IOS && !pdfAutoTried){
+        pdfAutoTried=true;
+        triggerAnchorDownload();
+        setPdfStatus('✅ تم تجهيز التقرير وبدأ تحميله. لو لم يظهر في التنزيلات اضغط زر «تحميل التقرير PDF».');
+      } else {
+        setPdfStatus('✅ التقرير جاهز. اضغط زر «تحميل التقرير PDF».');
+      }
+      return blob;
+    })
+    .catch(err=>{
+      console.error(err);
+      pdfPromise=null;
+      setPdfStatus('⚠️ تعذّر تجهيز ملف PDF. اضغط «تحميل التقرير PDF» للمحاولة مرة أخرى.');
+      document.getElementById('download-pdf-btn').disabled=false;
+      return null;
+    });
+  return pdfPromise;
+}
+
+function triggerAnchorDownload(){
+  if(!pdfUrl) return;
+  const a=document.createElement('a');
+  a.href=pdfUrl; a.download=pdfFileName; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ if(a.parentNode) a.parentNode.removeChild(a); },1000);
+}
+
+async function downloadPdfNow(){
+  if(!pdfBlob){
+    const btn=document.getElementById('download-pdf-btn'); btn.disabled=true;
+    await preparePdf(); btn.disabled=false;
+    if(!pdfBlob) return;
+  }
+  const file=new File([pdfBlob],pdfFileName,{type:'application/pdf'});
+  if(IS_IOS && navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({files:[file],title:EXAM_TITLE});
+      setPdfStatus('✅ اختر «حفظ في الملفات» لحفظ التقرير على الجهاز.');
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError') return;
+    }
+  }
+  triggerAnchorDownload();
+  setPdfStatus('✅ تم طلب تحميل الملف. لو لم يظهر اضغط رابط «فتح الملف» أسفل الزر.');
+}
+
+document.getElementById('download-pdf-btn').addEventListener('click',downloadPdfNow);
+
+document.getElementById('send-wa-btn').addEventListener('click', async function(){
+  const btn=this; btn.disabled=true;
+  try{
+    if(!pdfBlob){ setPdfStatus('⏳ جاري تجهيز تقرير PDF...'); await preparePdf(); }
+    if(!pdfBlob){ setPdfStatus('⚠️ تعذّر تجهيز ملف PDF، حاول مرة أخرى.'); return; }
+    const file=new File([pdfBlob],pdfFileName,{type:'application/pdf'});
+    const summaryText=buildWhatsAppSummaryText();
+    let shared=false;
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{
+        setPdfStatus('📤 اختر واتساب من قائمة المشاركة لإرسال التقرير...');
+        await navigator.share({files:[file],title:'تقرير الامتحان',text:summaryText});
+        setPdfStatus('✅ تم فتح قائمة المشاركة'); shared=true;
+      }catch(err){
+        if(err&&err.name==='AbortError'){ setPdfStatus('تم إلغاء المشاركة.'); return; }
+      }
+    }
+    if(!shared){
+      triggerAnchorDownload();
+      const waText=summaryText+'\n\nتم تحميل ملف تقرير الامتحان (PDF) على جهازك، برجاء إرفاقه في هذه المحادثة.';
+      window.open('https://wa.me/'+TEACHER_PHONE+'?text='+encodeURIComponent(waText),'_blank');
+      setPdfStatus('تم تحميل ملف PDF وفتح واتساب — برجاء إرفاق الملف يدويًا في المحادثة.');
+    }
+  }catch(err){
+    setPdfStatus('حدث خطأ أثناء تجهيز التقرير، برجاء المحاولة مرة أخرى.');
+  } finally { btn.disabled=false; }
+});
+
+
+document.getElementById('submit-btn').addEventListener('click',()=>{
+  const miss=[]; questions.forEach((_,i)=>{if(!isAnswered(i))miss.push(i);});
+  if(miss.length){
+    const w=document.getElementById('not-answered-warning');
+    w.style.display='block'; w.style.color='var(--wrong)'; w.style.fontWeight='700'; w.style.marginBottom='10px';
+    w.textContent=`لم تجب عن ${miss.length} سؤالًا. اضغط مرة أخرى للتسليم أو عُد لإكمالها.`;
+    miss.forEach(i=>document.getElementById('card-'+i).classList.add('unanswered'));
+    document.getElementById('card-'+miss[0]).scrollIntoView({behavior:'smooth',block:'center'});
+    if(!window.__warned){window.__warned=true;return;}
+  }
+  finishExam(false);
+});
+
+// ===== قفل المحاولة الواحدة (على نفس المتصفح) =====
+const LOCK_KEY='exam_lock_5_2_comprehensive';
+try{ if(/[?&]reset=1/.test(location.search)) localStorage.removeItem(LOCK_KEY); }catch(e){}
+function isLocked(){ return false; } // الامتحان متاح لأكثر من محاولة
+function lockExam(name){ /* بدون قفل */ }
+function showLocked(){
+  let who='';
+  try{ const d=JSON.parse(localStorage.getItem(LOCK_KEY)); if(d&&d.name) who=' باسم ('+d.name+')'; }catch(e){}
+  const ss=document.getElementById('start-screen');
+  ss.style.display='block';
+  ss.innerHTML='<div style="font-size:3rem;">🔒</div><h2>تم أداء هذا الامتحان من قبل</h2><p>تم دخول الامتحان من هذا الجهاز'+who+' ولا يمكن إعادته أكثر من مرة.<br>إذا كان هناك خطأ، تواصل مع المعلم.</p>';
+}
+const STATE_KEY='exam_state_5_2_comprehensive';
+const NOTIFY_URL=""; // رابط Google Apps Script الذي يستقبل تقارير الطلاب (فارغ = بدون إرسال)
+function notify(p){ if(!NOTIFY_URL) return; try{ p.exam=EXAM_TITLE; p.sentAt=new Date().toLocaleString('ar-EG'); fetch(NOTIFY_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p),keepalive:true}).catch(function(){}); }catch(e){} }
+function saveState(){ if(!studentName||submitted||!examStartTimestamp) return; try{ localStorage.setItem(STATE_KEY,JSON.stringify({name:studentName,start:examStartTimestamp,answers:userAnswers,fixes:fixAnswers})); }catch(e){} }
+function clearState(){ try{ localStorage.removeItem(STATE_KEY); }catch(e){} }
+function loadState(){ try{ return JSON.parse(localStorage.getItem(STATE_KEY)); }catch(e){ return null; } }
+const _up=updateProgress; updateProgress=function(){ _up(); saveState(); };
+const _fin=finishExam;
+finishExam=function(auto){
+  if(submitted) return; _fin(auto); clearState();
+  const pct=Math.round(finalA/finalAMax*100);
+  notify({event:'submit',name:studentName,scoreA:finalA,maxA:finalAMax,percent:pct,duration:examDurationText,wrong:wrongQuestionNumbers,essay:essayAnswersList.map(function(e){return {num:e.num,marks:e.marks,q:e.q,a:e.a};}),auto:!!auto});
+  if(NOTIFY_URL){ const m=document.getElementById('send-status'); if(m){ const n=document.createElement('div'); n.style.cssText='margin:8px 0;font-weight:700;color:#0a7a3d'; n.textContent='✅ تم إرسال نتيجتك وإجاباتك إلى المعلم تلقائيًا.'; m.parentNode.insertBefore(n,m); } }
+};
+const _pp=preparePdf;
+preparePdf=function(){ const first=!pdfPromise; const r=_pp(); if(first&&NOTIFY_URL){ r.then(function(blob){ if(!blob) return; const fr=new FileReader(); fr.onload=function(){ notify({event:'pdf',name:studentName,filename:pdfFileName,pdf:String(fr.result).split(',')[1]}); }; fr.readAsDataURL(blob); }).catch(function(){}); } return r; };
+function showExamUI(){
+  document.getElementById('start-screen').style.display='none';
+  document.querySelector('.progress-wrap').style.display='block';
+  document.getElementById('progress-label').style.display='block';
+  document.getElementById('submit-box').style.display='block';
+  document.getElementById('timer-float').style.display='block';
+}
+function restoreAnswers(ans,fixes){
+  Object.assign(fixAnswers,fixes||{});
+  (ans||[]).forEach(function(v,idx){
+    if(v===null||v===undefined||!questions[idx]) return; userAnswers[idx]=v; const card=document.getElementById('card-'+idx); if(!card) return;
+    if(questions[idx].type==='essay'){ card.querySelector('textarea').value=v; }
+    else { const o=card.querySelector('.option[data-o="'+String(v)+'"]'); if(o){ o.classList.add('selected'); o.querySelector('input').checked=true; } }
+  });
+  questions.forEach(function(q,i){ if(q.type==='tfc'){ const ta=document.getElementById('fix-'+i), fb=document.getElementById('fix-box-'+i); if(ta&&fixAnswers[i]) ta.value=fixAnswers[i]; if(fb) fb.style.display=(userAnswers[i]===false)?'block':'none'; } });
+  updateProgress();
+}
+document.getElementById('start-btn').addEventListener('click',function(){
+  const inp=document.getElementById('student-name'), name=inp.value.trim();
+  if(!name){document.getElementById('name-warning').style.display='block';inp.focus();return;}
+  studentName=name; examStartTimestamp=null; clearState(); initAudio(); showExamUI();
+  renderAll(); startTimer(); saveState(); notify({event:'start',name:name});
+  window.scrollTo({top:0,behavior:'auto'});
+});
+(function autoResume(){
+  const st=loadState(); if(!st||!st.name||!st.start) return;
+  studentName=st.name; examStartTimestamp=st.start;
+  const left=TOTAL_TIME-Math.floor((Date.now()-st.start)/1000);
+  if(left<=0){ (st.answers||[]).forEach(function(v,i){ userAnswers[i]=v; }); Object.assign(fixAnswers,st.fixes||{}); showExamUI(); renderAll(); finishExam(true); return; }
+  showExamUI(); renderAll(); restoreAnswers(st.answers,st.fixes); startTimer(); notify({event:'resume',name:st.name});
+})();
+</script>
+</body>
+</html>
