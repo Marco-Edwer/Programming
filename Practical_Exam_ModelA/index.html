@@ -209,21 +209,50 @@ let student = {};
 let inProgress = false;
 let submitting = false, timeUp = false, timerId = null, endTime = 0;
 
-// one request, retried when the connection or the server hiccups
-async function api(data, tries){
+// one request with a time limit, retried while the connection or the server is busy
+const TIMEOUT_MS = 30000;
+async function api(data, tries, onWait){
   tries = tries || 1;
   let lastErr;
   for(let i = 0; i < tries; i++){
+    const ctl = window.AbortController ? new AbortController() : null;
+    const killer = ctl ? setTimeout(function(){ ctl.abort(); }, TIMEOUT_MS) : null;
     try{
-      const r = await fetch(API_URL + "?" + new URLSearchParams(data).toString());
-      return await r.json();
+      const r = await fetch(API_URL + "?" + new URLSearchParams(data).toString(),
+                            {cache:"no-store", signal: ctl ? ctl.signal : undefined});
+      const res = await r.json();
+      if(res.reason !== "busy") return res;
+      lastErr = new Error("busy");
     }catch(e){
       lastErr = e;
-      if(i < tries - 1) await new Promise(function(res){ setTimeout(res, 1200 + Math.random()*1800); });
+    }finally{
+      clearTimeout(killer);
+    }
+    if(i < tries - 1){
+      if(onWait) onWait(i + 2, tries);
+      const wait = Math.min(12000, 1500 * Math.pow(2, i)) + Math.random()*3000;
+      await new Promise(function(res){ setTimeout(res, wait); });
     }
   }
   throw lastErr;
 }
+
+function waitMsg(elId){
+  return function(n, total){
+    document.getElementById(elId).textContent = "من فضلك انتظر، قد يستغرق الأمر دقيقة أو أكثر. لا تغلق الصفحة ولا تعمل Refresh";
+  };
+}
+
+// the same token is reused if Start is pressed again, so a lost reply never locks the student out
+const PEND_KEY = "quiz_pending";
+function pendingToken(id){
+  const key = PEND_KEY + "_" + QUIZ_ID + "_" + id;
+  try{ const t = localStorage.getItem(key); if(t) return t; }catch(e){}
+  const t = newToken();
+  try{ localStorage.setItem(key, t); }catch(e){}
+  return t;
+}
+function clearPending(id){ try{ localStorage.removeItem(PEND_KEY + "_" + QUIZ_ID + "_" + id); }catch(e){} }
 
 function newToken(){
   const a = new Uint8Array(16);
@@ -274,12 +303,12 @@ async function startExam(){
     return;
   }
 
-  btn.disabled = true; err.textContent = "Checking...";
-  const token = newToken();
+  btn.disabled = true; err.textContent = "Checking... انتظر ولا تغلق الصفحة";
+  const token = pendingToken(id);
   try{
     const payload = {action:"start", id:id, token:token};
     if(nameVisible) payload.name = typedName;
-    const res = await api(payload, 3);
+    const res = await api(payload, 20, waitMsg("err"));
     if(!res.ok){
       if(res.reason === "need_name"){
         document.getElementById("nameBox").classList.remove("hidden");
@@ -287,6 +316,7 @@ async function startExam(){
         document.getElementById("sname").focus();
       }
       else if(res.reason === "not_registered") err.textContent = "This ID is not registered. Check your ID or contact your instructor.";
+      else if(res.reason === "time_over") err.textContent = "Your time is over. Please contact your instructor.";
       else if(res.reason === "closed") err.textContent = "The quiz is not open now.";
       else if(res.reason === "already_entered") err.textContent = "This ID has already entered the quiz. If you lost the page, contact your instructor.";
       else err.textContent = "Error, please try again.";
@@ -294,9 +324,11 @@ async function startExam(){
     }
     student = {id:id, name:res.name || id, token:res.token || token};
     saveSess({id:student.id, name:student.name, token:student.token, answers:{}});
-    enterExam();
+    clearPending(id);
+    err.textContent = "";
+    enterExam(res.remaining);
   }catch(e){
-    err.textContent = "Connection error. Check your internet and try again.";
+    err.textContent = "تعذر الاتصال. انتظر دقيقة ثم اضغط Start مرة أخرى. / Connection problem, press Start again.";
     btn.disabled = false;
   }
 }
@@ -316,7 +348,7 @@ async function resumeSession(sess){
   const err = document.getElementById("err");
   const btn = document.getElementById("startBtn");
   try{
-    const res = await api({action:"resume", id:sess.id, token:sess.token}, 1);
+    const res = await api({action:"resume", id:sess.id, token:sess.token, rid:newToken()}, 5, waitMsg("err"));
     if(!res.ok){
       clearSess();
       if(res.reason === "time_over") err.textContent = "Your time is over. You cannot enter this quiz again.";
@@ -327,7 +359,8 @@ async function resumeSession(sess){
       return false;
     }
     student = {id:sess.id, name:res.name || sess.name || sess.id, token:sess.token};
-    enterExam(res.remaining);
+    // at least 2 seconds, so the saved answers are restored before an automatic submit
+    enterExam(Math.max(2000, res.remaining));
     restoreAnswers(sess.answers || {});
     return true;
   }catch(e){
@@ -378,8 +411,8 @@ async function goBack(){
   const yes = document.getElementById("backYes");
   yes.disabled = true;
   try{
-    const res = await api({action:"cancel", id:student.id, token:student.token}, 1);
-    if(!res.ok) throw new Error();
+    const res = await api({action:"cancel", id:student.id, token:student.token}, 4);
+    if(!res.ok && res.reason !== "not_started") throw new Error();
     clearInterval(timerId);
     inProgress = false; timeUp = false; submitting = false;
     student = {}; clearSess();
@@ -466,7 +499,9 @@ async function submitExam(auto){
   submitting = true; btn.disabled = true;
   err.textContent = timeUp ? "Time is up! Saving your answers..." : "Saving...";
   try{
-    const res = await api({action:"submit", id:student.id, score:score, token:student.token}, 4);
+    // time-up: spread the automatic submissions over a few seconds
+    if(auto) await new Promise(function(r){ setTimeout(r, Math.random()*15000); });
+    const res = await api({action:"submit", id:student.id, score:score, token:student.token}, 15, waitMsg("err2"));
     if(!res.ok){
       if(res.reason === "time_over"){
         inProgress = false; clearInterval(timerId); clearSess();
