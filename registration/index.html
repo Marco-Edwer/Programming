@@ -145,7 +145,11 @@ let members=[];
 function search(q){
   const parts=q.trim().split(/\s+/).map(norm).filter(Boolean);
   if(!parts.length) return [];
-  return IDX.filter(s=>parts.every(p=>s.k.includes(p))).slice(0,8);
+  const qc=parts.join("");
+  return IDX.filter(s=>parts.every(p=>s.k.includes(p)))
+    .map(s=>({s,r:s.k.startsWith(qc)?0:s.k.includes(qc)?1:2}))
+    .sort((a,b)=>a.r-b.r||a.s.k.length-b.s.k.length)
+    .slice(0,40).map(x=>x.s);
 }
 const taken=(n,except)=>members.some(m=>m!==except&&m.pick&&m.pick.n===n);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
