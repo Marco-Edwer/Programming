@@ -204,6 +204,7 @@ const QUESTIONS = [
 const QUIZ_ID = "vetA";
 const SESS_KEY = "quiz_session_id_" + QUIZ_ID;
 const DURATION_MIN = 30;
+const RESERVE_MAX_DIGITS = 5;   // reserve IDs (like 300-330) are short; student IDs have 8 digits
 const LETTERS = ["A","B","C","D","E","F"];
 let student = {};
 let inProgress = false;
@@ -221,8 +222,9 @@ async function api(data, tries, onWait){
       const r = await fetch(API_URL + "?" + new URLSearchParams(data).toString(),
                             {cache:"no-store", signal: ctl ? ctl.signal : undefined});
       const res = await r.json();
-      if(res.reason !== "busy") return res;
-      lastErr = new Error("busy");
+      if(res.reason === "error" && i >= 2) return res;
+      if(res.reason !== "busy" && res.reason !== "error") return res;
+      lastErr = new Error(res.reason);
     }catch(e){
       lastErr = e;
     }finally{
@@ -298,6 +300,12 @@ async function startExam(){
 
   const nameVisible = !document.getElementById("nameBox").classList.contains("hidden");
   const typedName = document.getElementById("sname").value.replace(/\s+/g, " ").trim();
+  if(id.length <= RESERVE_MAX_DIGITS && !nameVisible){
+    document.getElementById("nameBox").classList.remove("hidden");
+    err.innerHTML = "هذا كود احتياطي. اكتب اسمك الرباعي بالعربي ثم اضغط Start<br><small>Reserve ID: type your full name in Arabic, then press Start.</small>";
+    document.getElementById("sname").focus();
+    return;
+  }
   if(nameVisible && !validName(typedName)){
     err.innerHTML = "اكتب اسمك الرباعي بالعربي (4 أسماء على الأقل)<br><small>Please type your full name in Arabic, at least 4 names.</small>";
     return;
@@ -319,7 +327,7 @@ async function startExam(){
       else if(res.reason === "time_over") err.textContent = "Your time is over. Please contact your instructor.";
       else if(res.reason === "closed") err.textContent = "The quiz is not open now.";
       else if(res.reason === "already_entered") err.textContent = "This ID has already entered the quiz. If you lost the page, contact your instructor.";
-      else err.textContent = "Error, please try again.";
+      else err.textContent = "Error, please try again." + (res.msg ? " (" + res.msg + ")" : "");
       btn.disabled = false; return;
     }
     student = {id:id, name:res.name || id, token:res.token || token};
