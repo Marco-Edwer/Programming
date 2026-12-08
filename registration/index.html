@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل فرق Pattern Recognition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--card:#fff;--fg:#17202c;--muted:#5b6a7d;--line:#d8dee8;--field:#f6f8fb;--accent:#1f5fbf;--accent2:#14407f;--accent-fg:#fff;--ok:#146c43;--okbg:#e3f4ea;--err:#b3261e;--errbg:#fdeceb;--chip:#e7eefb;--shadow:0 8px 28px rgba(20,40,80,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e131a;--card:#161e28;--fg:#e8edf3;--muted:#9aa8ba;--line:#2a3544;--field:#0f161e;--accent:#6aa3ff;--accent2:#2d5aa6;--accent-fg:#0b1624;--ok:#6fd49a;--okbg:#12301f;--err:#ff8b84;--errbg:#3a1a18;--chip:#1f3150;--shadow:0 8px 28px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,Tahoma,Arial,sans-serif;font-size:16px;line-height:1.65}
+.top{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;padding:36px 16px 70px}
+.wrap{max-width:680px;margin:0 auto}
+.top .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:99px;padding:2px 14px;font-size:.85rem;margin-bottom:10px}
+.top h1{margin:0 0 6px;font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;line-height:1.3}
+.top p{margin:0;opacity:.92}
+main{max-width:680px;margin:-46px auto 0;padding:0 16px 56px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px;padding:0;list-style:none}
+.steps li{flex:1 1 150px;background:var(--chip);border-radius:10px;padding:8px 12px;font-size:.88rem;display:flex;gap:8px;align-items:center}
+.steps b{background:var(--accent);color:var(--accent-fg);border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:.8rem;flex:none}
+label{display:block;font-weight:700;margin-bottom:6px;font-size:.95rem}
+input,select{width:100%;font:inherit;color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;transition:border-color .15s}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.field{margin-bottom:20px}
+.sec-title{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.sec-title h2{margin:0;font-size:1.05rem}
+.count{background:var(--chip);color:var(--accent);border-radius:99px;padding:1px 12px;font-size:.85rem;font-weight:700}
+.member{border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;position:relative;background:var(--card)}
+.member.done{border-color:var(--accent)}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mh h3{margin:0;font-size:.95rem;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 120px;gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.search{position:relative;min-width:0}
+.list{position:absolute;inset-inline:0;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:4px;max-height:250px;overflow:auto;box-shadow:var(--shadow)}
+.list button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 13px;font:inherit;color:var(--fg);cursor:pointer}
+.list button:last-child{border-bottom:0}
+.list button:hover,.list button:focus{background:var(--chip);outline:none}
+.list .none{padding:11px 13px;color:var(--muted)}
+.picked{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--chip);border-radius:10px;padding:9px 13px;min-height:48px}
+.picked .nm{font-weight:700;min-width:0}
+.picked .meta{display:flex;gap:12px;align-items:center;flex:none}
+.seq{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--accent);font-weight:800}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:.9rem;cursor:pointer;padding:0;text-decoration:underline}
+.link.danger{color:var(--err)}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:12px 20px;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);flex:1 1 200px}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;font-weight:600}
+.msg.err{background:var(--errbg);color:var(--err)}
+.msg.info{background:var(--chip);color:var(--accent)}
+.note{font-size:.88rem;color:var(--muted);margin:16px 0 0}
+.result{text-align:center;padding:10px 0 4px}
+.result .big{font-size:3.4rem;font-weight:800;color:var(--accent);line-height:1.1;font-variant-numeric:tabular-nums}
+.result h2{margin:6px 0 4px}
+.result p{margin:0 0 14px;color:var(--muted)}
+.sum{text-align:start;background:var(--okbg);border-radius:12px;padding:12px 16px;margin:16px 0}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.sum div:last-child{border:0}
+.sum .t{font-weight:700;color:var(--ok);margin-bottom:6px;border:0}
+[hidden]{display:none!important}
+@media(max-width:520px){
+  body{font-size:15px}
+  .top{padding:22px 16px 56px}
+  .top h1{font-size:1.35rem}
+  .top p{font-size:.9rem}
+  main{margin-top:-38px;padding:0 12px 40px}
+  .card{padding:16px;border-radius:12px}
+  .steps{flex-wrap:nowrap;gap:6px;margin-bottom:16px}
+  .steps li{flex:1 1 0;flex-direction:column;text-align:center;gap:4px;padding:8px 4px;font-size:.78rem;line-height:1.3}
+  input,select{font-size:16px;padding:12px}
+  .member{padding:12px}
+  .picked{flex-direction:column;align-items:flex-start;gap:4px}
+  .picked .meta{width:100%;justify-content:space-between}
+  .list button{padding:13px}
+  .btns{flex-direction:column-reverse}
+  .btn{width:100%;padding:14px}
+  .btn.primary{flex:none}
+  .result .big{font-size:3rem}
+  .sum div{flex-direction:column;gap:0}
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="tag">كلية الحاسبات والمعلومات</span>
+  <h1>تسجيل فرق مادة Pattern Recognition</h1>
+  <p>سجّل تيمك ورقم السكشن، وترتيب التسجيل هو ترتيب مناقشة التيم.</p>
+</div></header>
+<main>
+<section class="card" id="formCard">
+  <ol class="steps">
+    <li><b>1</b>اكتب اسم التيم</li>
+    <li><b>2</b>اختر اسم كل عضو</li>
+    <li><b>3</b>حدد السكشن وسجّل</li>
+  </ol>
+  <form id="f" novalidate>
+    <div class="field">
+      <label for="team">اسم التيم</label>
+      <input id="team" autocomplete="off" maxlength="60" placeholder="مثال: Team Alpha">
+    </div>
+    <div class="sec-title"><h2>أعضاء التيم</h2><span class="count" id="count"></span></div>
+    <div id="members"></div>
+    <div class="btns">
+      <button type="button" class="btn" id="add">+ إضافة عضو</button>
+      <button type="submit" class="btn primary" id="send">تسجيل التيم</button>
+    </div>
+    <div id="out" role="status" aria-live="polite" hidden></div>
+    <p class="note">ابحث بأي جزء من الاسم واختار اسمك من القائمة. الاسم الرباعي والتسلسل بيتسجلوا تلقائي. مينفعش تسجل نفس الطالب في أكتر من تيم.</p>
+  </form>
+</section>
+<section class="card" id="doneCard" hidden>
+  <div class="result">
+    <div style="font-size:.95rem;color:var(--ok);font-weight:700">تم تسجيل التيم</div>
+    <div class="big" id="ord"></div>
+    <h2>ترتيب تيمكم في المناقشات</h2>
+    <p>صوّر الشاشة دي واحتفظ بها.</p>
+    <div class="sum" id="sum"></div>
+    <button class="btn" id="again" type="button">تسجيل تيم آخر</button>
+  </div>
+</section>
+</main>
+<script>
+/* ===== إعدادات ===== */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbScXRMJOC1JrPsRE8GBJT12aQ1s9zhajosqo7Dcsx_loOw14nuJ9Y5Ym4Syv_IpI7/exec";                                   // رابط Apps Script بعد النشر
+const SECTIONS = Array.from({length:15},(_,i)=>String(i+1)); // السكاشن من 1 إلى 15
+const MAX_MEMBERS = 12, MIN_MEMBERS = 1;
+/* ===== بيانات الطلاب: [التسلسل, الاسم] ===== */
+const STUDENTS = [[3,"آلاء خالد محمد عبد النعيم"],[4,"آمنه ايهاب عبد العظيم محمد"],[5,"آيه جارحى محمد عبد الكريم"],[6,"آيه محمد خلف عبد العاطى"],[7,"آيه محمود سعد عبد المالك"],[8,"أبانوب عماد قلينى بشرى"],[9,"أروى عيسى محمد عبد الحفيظ"],[10,"أسماء مجدى عبدالله محمد"],[11,"أسماء هشام احمدابراهيم"],[12,"أمانى ربيع جمعه عبد الحكيم"],[13,"أمنيه احمد محمود عبدالمنعم"],[14,"أمنيه طلعت جمعه محمود"],[15,"أمير حنا دوس دانيال"],[16,"أناسيمون ماجد ابراهيم روفائيل"],[17,"أنس محمد ابراهيم دسوقى"],[18,"إبراهيم احمدابراهيم محمد الروبي"],[19,"إبراهيم حسن ابراهيم حسن ابو بريك"],[20,"إبراهيم محمد ابراهيم محمد تونى"],[21,"احمد ابراهيم ابوبكر يوسف"],[22,"احمد اسماعيل شحاته اسماعيل"],[23,"احمد اشرف احمدعبدالنظير"],[24,"احمد اشرف محمد علي"],[25,"احمد السعودى جادالكريم جودة"],[26,"احمد ايمن مشهور يس"],[27,"احمد توفيق احمدتوفيق"],[28,"احمد جمال احمد صادق"],[29,"احمد جمال سالم وراد"],[30,"احمد حسام عبدالمعبود محمد"],[31,"احمد رأفت محمد احمد"],[32,"احمد رضا محمد حسن"],[33,"احمد رمضان عيد عبد الجواد"],[34,"احمد زيدان مختار عثمان"],[35,"احمد سعيد احمدسليم"],[36,"احمد شريف احمدتوفيق"],[37,"احمد صابر عبدالعظيم حسن"],[38,"احمد صفاء الدين اسماعيل شلقامى"],[39,"احمد عصام ابراهيم امين"],[40,"احمد على حلمى علي محمد"],[41,"احمد محمد حسن سيد"],[42,"احمد محمد رجاء فهمى"],[43,"احمد محمد عبد العزيز عبد الجليل"],[44,"احمد محمود عيد سيد"],[45,"احمد مختار عبدالحميد محمد"],[46,"احمد ناصر عبدالعزيز يوسف"],[47,"احمد ولاء فؤاد محمد"],[48,"احمد ياسر تونى عبدالعزيز"],[49,"احمدعادل محمود محمد"],[50,"احمدعادل منير حميده"],[51,"احمدعبد التواب حسين حوا"],[52,"احمدعبد الله شحاته عبد الله"],[53,"احمدعبدالرحيم احمدالسيد"],[54,"احمدعلاء الدين قطب موسى"],[55,"احمدفرغلي خلف عبدالمنعم"],[56,"ادهم عماد الدين عبد الرحمن عزب"],[57,"ادهم محمد زين العابدين حبشى"],[58,"ادهم معتز عوض محبوب"],[59,"ارزاق غنيم محمد رفاعى"],[60,"اسامه هلال مخلوف عبدالغفار"],[61,"اسحاق نبيل نجاح غطاس"],[62,"اسحق سعيد اسحق عياد"],[63,"اسر محمد احمد طه"],[64,"اسراء احمد عبدالرسول محمد"],[65,"اسراء رمضان عبد الحميد محمد"],[66,"اسراء علاء محمد خلف"],[67,"اسلام محمد محمد احمد"],[68,"امير ماجد وديع فيلكس"],[69,"امين رضا امين محمود"],[70,"انجليوس جرجس عوض ابراهيم"],[71,"انجى خلف محروس ابراهيم"],[72,"انور معروف انور حبيب"],[73,"ايمان محمد احمدحمودى"],[74,"ايمن على صالح احمد"],[75,"ايناس ابراهيم على حسن"],[76,"ايوب ناصر احمدعبدالواحد"],[77,"بافلى وجيه جرجس يوسف"],[78,"بسمله واصل شحاته غريانى"],[79,"بسنت عمر رجب هاشم"],[80,"بطرس سامي هلال مرشد"],[81,"بلال محمد عبدالحسيب على"],[82,"بولا امير حنا كامل"],[83,"بيتر ايهاب جرجس فنجري"],[84,"بيشوى بشاره سامى سليمان"],[85,"بيشوى عجايبى جمال كامل"],[86,"بيشوى ممدوح فانوس فام"],[87,"بيشوى نسيم تعلب رسيم"],[88,"بيشوي اسحق بنيامين عزيز"],[89,"بيشوي اسحق فايز حبيب"],[90,"بيير عاطف وليم كامل"],[91,"تسنيم بهاء حسن على"],[92,"تسنيم عامر عبدالباسط بدوى"],[93,"تسنيم علاء محمد عبدالباسط"],[94,"تسنيم مصطفي صادق حموده"],[95,"توماس عزت ابراهيم عبدالملك"],[96,"جاسيكا عاطف وهبه ابراهيم"],[97,"جهاد محمد عبد الحميد جاد الحق"],[98,"جورج القس اثناسيوس ملاك رزق"],[99,"جورج ايمن شحاته منصور"],[100,"جورج عماد اسرائيل بولس"],[101,"جولى اشرف تعلب تاوضروس"],[102,"جون عماد حنا يعقوب"],[103,"جونير نبيل عبيد ناعوم"],[104,"جوى زاهى فوزى نصيف"],[105,"جينا ايمن فاروق حنا"],[106,"جيوفانى جورج بشرى تادرس"],[107,"حازم محمد سيد محمود"],[108,"حازم محمد صلاح عبدالحميد"],[109,"حبيبه احمدطلعت عبد الباسط"],[110,"حجازى انور حجازى محمد"],[111,"حجازى عادل حجازى عبدالمنعم"],[112,"حسام حماده عبد المنعم عبد العزيز"],[113,"حسام عبد الباسط عبد الصمد حسين"],[114,"حسن مصطفى حسن محمود"],[115,"حسين محمود البسيونى امين"],[116,"حلمي زكريا حلمي صموئيل"],[117,"حمزه محمد محمود عبد الظاهر"],[118,"حنان رفيق محمد عبد القادر"],[119,"خالد احمدمحمد عبد الرحمن"],[120,"خالد حسين يوسف كامل"],[121,"خالد رضا احمدمحمود"],[122,"خالد محمد على عبد الحق"],[123,"خالد مصطفى محمد مصطفى"],[124,"خلود رضا عبدالعزيز جادالله"],[125,"خلود شعبان كامل خليل ابراهيم"],[126,"داليا عماد حمدى محمد"],[127,"رؤى محمد فوزى عبدالرحمن"],[128,"رائف عزت ذكى جيد"],[129,"رامز رضا روفائيل وهبه"],[130,"رتاج اشرف فاروق ابراهيم وهدان"],[131,"رحمه اشرف ماهر محمود"],[132,"رحمه سيد عبدالله شحاته"],[133,"رشا احمدسلامه محمد"],[134,"رشدى محمود رشدى محمد"],[135,"رضوى محمد عباده محمد"],[136,"رنا احمدمحمد نعمان"],[137,"رنا ثروت عبد الشافى مندراوى"],[138,"روان محمد ابوبكر محمد"],[139,"روان محمد محمد بدوى"],[140,"روان هاشم عبد الفتاح عبد الجواد"],[141,"روان وليد جلال احمد"],[142,"روضه بدوى على عبد التواب"],[143,"رومانى رزق سعد صادق"],[144,"ريماس سراج الدين صلاح شلقامى"],[145,"زياد رضا احمدعبدالحميد"],[146,"زياد محمد رشدى عبدالعال"],[147,"زياد محمد نتاج رياض"],[148,"سارة ماجد اسحق اسكندر"],[149,"ساره اميل علي فكري"],[150,"ساره ايمن فرح رياض"],[151,"سالم محمد سالم سليمان"],[152,"سامر محمود سيد عبد الحميد"],[153,"ساندى اشرف فاروق حليم"],[154,"ساندى مارى برسوم كامل"],[155,"ستيفن عزت حليم غالى"],[156,"سلمى احمدمحمود احمد"],[157,"سلمى صلاح فرج سليمان"],[158,"سلمى عامر احمدعبد الفتاح"],[159,"سمير هلال سعيد سلامه"],[160,"شادى ابراهيم عطا الله عزيز"],[161,"شادى اشرف خلف الله عرموش"],[162,"شادى جاد عطا جاد"],[163,"شروق مجدى مصطفى عبد الرحمن"],[164,"شريف مينا يوسف لبيب"],[165,"شموس عمرو رمضان عبد السلام"],[166,"شهاب الدين محمد حمدى محمد"],[167,"شهد علي حسن احمد"],[168,"شهد محسن حسن محمود"],[169,"صبا محمد احمدعلي"],[170,"صلاح الدين احمدصلاح الدين عبد الفتاح"],[171,"طه عبدالسميع طه احمدخليل"],[172,"طه محمد طه مظهر"],[173,"عاصم حمادة محمد محجوب"],[174,"عاصم عمر محمد البكري ابراهيم"],[175,"عبد الحميد عاطف عبد الحميد عبد القادر"],[176,"عبد الرحمن احمدعبد الشافى محمد"],[177,"عبد الرحمن جمال ذكى عبدالباقى"],[178,"عبد الرحمن سيد خلف الله كامل"],[179,"عبد الرحمن على الهم عبد المحسن"],[180,"عبد الرحمن عيد احمدعبد الوهاب"],[181,"عبد الرحمن مؤمن محمد عبدالفتاح"],[182,"عبد الرحمن محمد احمدابوعمره"],[183,"عبد الرحمن محمد حسن محمد"],[184,"عبد الرحمن محمد عبد الحميد عبد الحكم"],[185,"عبد الرحمن محمد فرغل شحاته"],[186,"عبد الرحمن محمود حسنى عبد الوهاب"],[187,"عبد الرحمن مصطفي ابراهيم عبد المعز"],[188,"عبد الرحمن ممدوح ربيع احمد"],[189,"عبد الرحمن هنى عيسى ابراهيم"],[190,"عبد الله احمدطلبه سيد"],[191,"عبد الله عادل احمدمحمد"],[192,"عبد الله محمد عمر محمد"],[193,"عبد المالك معتز عبد الحميد محمد امين"],[194,"عبد الهادى راضى عبد الهادى هارون"],[195,"عبدالحليم محمد ابراهيم محمد"],[196,"عبدالرحمن احمدتوفيق سلامه"],[197,"عبدالرحمن سامى عبداللطيف فريد"],[198,"عبدالرحمن طارق قطب محمود"],[199,"عبدالرحمن عصام فتحى محمد حسن"],[200,"عبدالرحمن علاء عاشور شافعى"],[201,"عبدالرحمن على مرزوق مهنى"],[202,"عبدالرحمن محمد سعد محمود"],[203,"عبدالرحمن مسعود لطفى عبد الستار"],[204,"عبدالرحمن هانى جميل منصور"],[205,"عبدالله حمدي رجب امين"],[206,"عبدالله ناجح عبدالحميد عبد السلام"],[207,"عبدالله هيثم مصطفي محمد فؤاد اسماعيل"],[208,"عبدالمسيح رضا كامل تاوضروس"],[209,"عصام ريمون نشأت ذكى"],[210,"على احمدعلى انور"],[211,"على حمدى محمد احمد"],[212,"على خالد خيرى خليفة"],[213,"على ذكى على ذكى"],[214,"على سيد محمد أحمد"],[215,"على طه احمداحمد"],[216,"على عادل سيد مجاهد"],[217,"على عاشور على محمد"],[218,"على محمد السيد ابراهيم"],[219,"على ناجى على محمد"],[220,"علي ابراهيم علي خليل"],[221,"علياء محمد حسن عبدالراضى"],[222,"عماد الدين محمد عبد الحليم عبد الرحمن"],[223,"عمار محمد عبد الحكيم مليجى"],[224,"عمر احمدمحمد مصطفى"],[225,"عمر طارق جلال ابراهيم"],[226,"عمر عبدالناصر علي امام"],[227,"عمر محمد جمال حسين محمد"],[228,"عمر مصطفى على حسين"],[229,"عمر وائل جابر مصططفى"],[230,"عمرو عبد الباقي محمد محمد"],[231,"عمرو عبد الله عبد التواب عبد الله"],[232,"عمرو عصام حسنى خليفه"],[233,"عمرو محسن عيسى على"],[234,"عمرو محمد فتحى عبد الغنى"],[235,"عمرو وائل عبدالحكم محمد"],[236,"عياد ملاك عياد يونان"],[237,"عيسى على حامد عبدالموجود"],[238,"غالى عطا غالى ناير"],[239,"فادى عاطف نجات عياد"],[240,"فادى موسى زغلول اسكندر"],[241,"فادى مينا خلف رزق"],[242,"فارس أيمن إسماعيل عبد الحميد"],[243,"فارس عصام الدين كامل احمدعفيفي"],[244,"فارس محمد احمد زايد"],[245,"فاطمه محمد جابر مصطفى"],[246,"فاطمه محمد حلمى محمد حسن"],[247,"فاطمه مهنى توفيق مهنى"],[248,"فدوى محمود حامد عبد الفتاح احمد"],[249,"فرح محمد فاروق محمد"],[250,"فلوباتير سامح خلف شفيق"],[251,"كارين عيد عزيز عياد"],[252,"كرمينا لورمار ابراهيم اسحق"],[253,"كريم محمد عبدالله محمد"],[254,"كيرلس بولس نادى عزيز"],[255,"كيرلس شوقى عزمى عبيد"],[256,"كيرلس عادل طلعت ناشد"],[257,"كيرلس فرج مرزوق فرج"],[258,"كيرلس فرح ملاك ذكى"],[259,"كيرلس مجدى نبيل زاخر"],[260,"كيرلس يوسف يعقوب عوض"],[261,"لؤلؤه زاهر كامل رضوان عبد الله"],[262,"لمى وليد صلاح محمد"],[263,"ماثيو مدحت منير يعقوب"],[264,"ماجد قاسم حماد حسين"],[265,"مادونا ميلاد عدلى عبدالله"],[266,"مارتن ابراهيم القس عوض هابيل"],[267,"مارتن ايمن منير حناوى"],[268,"مارك محروس فوزي سوريال"],[269,"ماركو موريس رزق سدره"],[270,"مارلين نبيل مارى يعقوب"],[271,"ماريا رأفت لطيف صادق"],[272,"ماريو ميلاد صابر سمعان"],[273,"مازن محمد على طه"],[274,"مايفل عماد موريس رمزى"],[275,"مايكل شحاته كمال كمال"],[276,"محمد أيمن عبدالعزيز يوسف"],[277,"محمد ابراهيم عبدالناصر صايم"],[278,"محمد احمد محمد احمد عبدالعال"],[279,"محمد احمدطه جمال الدين"],[280,"محمد احمدقياتى عبد الغنى"],[281,"محمد احمدمحمد احمد"],[282,"محمد احمدمحمود دردير"],[283,"محمد اشرف فرغلى محمد"],[284,"محمد اشرف محمود احمدخشبه"],[285,"محمد المصطفى محمد احمدمحمد الخراط"],[286,"محمد تامر محمد احمد"],[287,"محمد جمال احمدمحمد"],[288,"محمد حامد ابراهيم محمد"],[289,"محمد خزاعى عزات محمد"],[290,"محمد خميس رجب على"],[291,"محمد سعد احمدسعد"],[292,"محمد سلامه محمد اسماعيل"],[293,"محمد طارق قطب محمود"],[294,"محمد عادل احمدمحمد"],[295,"محمد عاطف فكرى ابراهيم"],[296,"محمد عبدالرحيم محروص محمد"],[297,"محمد على خليفه اسماعيل"],[298,"محمد علي مندور احمد"],[299,"محمد عماد سليمان عبد الرحمن"],[300,"محمد عماد فايز عبد الواحد"],[301,"محمد عماد كاشف محمود"],[302,"محمد عماد محمد عبدالعزيز"],[303,"محمد فرج فاروق عبد الله"],[304,"محمد محمود حسن وفدي محمد"],[305,"محمد محمود عبد الكريم احمد"],[306,"محمد محيى محمد شحاته"],[307,"محمد مصطفى سعداوى امين"],[308,"محمد مصطفى محمد عبد العاطى"],[309,"محمد مهاب محمد نجيب"],[310,"محمد هاشم عبد العظيم ابراهيم"],[311,"محمد وائل ابراهيم ابوالعلا"],[312,"محمود ابراهيم الدسوقى على السيد"],[313,"محمود احمدزين العابدين راغب"],[314,"محمود اسماعيل عبد القادر على"],[315,"محمود جابر محمود محمد"],[316,"محمود سمير عبدالرحيم على"],[317,"محمود طاهر فايز محمد"],[318,"محمود عبدالرحيم على محمد"],[319,"محمود محمد محمد صابر"],[320,"محمود محمد محمد عبد الله"],[321,"محمود ياسر محمود عبد الغنى محمود"],[322,"مرام صابر صلاح سيد محمد"],[323,"مرثا أشرف شحاته يونان"],[324,"مروان عامر نبوي السيد"],[325,"مروان محمد بدري سيد"],[326,"مروان محمد فاروق احمد"],[327,"مروان محمد كامل علي"],[328,"مروان محمود عمر سيد"],[329,"مروة عبد القادر حسن عبد الحميد"],[330,"مريم احمدمحمود احمد"],[331,"مريم اشرف ملاك يسى"],[332,"مريم امير ثروت مسعد"],[333,"مريم ايمن رمزى عبدالملاك"],[334,"مريم رضا بشرى يونان"],[335,"مريم سمير حبيب حنا"],[336,"مريم صلاح محمد مهدي"],[337,"مريم فرحات محمد خلف"],[338,"مريم كمال فكرى اسرائيل"],[339,"مريم محمد شريف عبد الحكيم صالح"],[340,"مريم مدحت عفيفى ونيس"],[341,"مريم مصطفى خيرى بردهونى"],[342,"مصطفى ايمن مصطفى على"],[343,"مصطفى ربيع شعبان احمد"],[344,"مصطفى علاء الدين فتحى خلف"],[345,"مصطفى محمود محمد شحاته"],[346,"مصطفي احمدخلف سليمان"],[347,"مصعب ياسر فاروق عمرراشد"],[348,"معاذ احمدمحمد محمد"],[349,"مفدى مسامح نادى اسحق"],[350,"ملك احمداحمدابراهيم"],[351,"ملك تامر محمد على"],[352,"منار نادى حلمى عبدالحميد"],[353,"منة الله فخرى محمد أبو الحسن"],[354,"منة الله وليد صديق عبد الرحيم"],[355,"منة محمد عبدالمعز رشاد"],[356,"منه الـله حمدى محمود قاسم"],[357,"منه الله ماهر فتحي ابو المجد"],[358,"منه لطفي علي عبداللطيف"],[359,"مهند أيهاب عبد المنعم عبد الرحمن"],[360,"مهند اسماعيل احمدمحمد"],[361,"مهند محمد على محمد"],[362,"ميار ميلاد عاطف سيف"],[363,"ميرنا كرم غطاس بسخرون"],[364,"ميرولا عماد ادوارد اسرائيل"],[365,"ميرولا ميهاب ماهر مخالى"],[366,"ميشيل رومانى سانيوس مسعد"],[367,"مينا سامى شحاته شفيق بنيامين"],[368,"مينا عماد وهيب يونان"],[369,"مينا مارى فرحان كامل"],[370,"مينا مجيد عياد تاوضروس"],[371,"مينا نبيل مكرم برسوم"],[372,"نادر خلاف حليم بانوب"],[373,"نادر مجدى نصيف شحاته"],[374,"نانسي البرت لويز معوض"],[375,"نجلاء احمدصلاح عبد الرحيم"],[376,"ندا حمدي هنطش سعد"],[377,"ندى احمدمحمد محمد"],[378,"نرمين رشاد ذكرى حبيب"],[379,"نور امين احمدموسى"],[380,"نور خالد جمعه محمد"],[381,"نور هاشم عبد السلام محمد"],[382,"نوره بولس ظريف كامل"],[383,"نورهان مصطفي حسن علي"],[384,"هاجر احمدصابر عبد الحكيم"],[385,"هاجر احمدمغربى برعى"],[386,"هاجر حجاج سيد معتمد"],[387,"هاجر ياسر أبو بكر اسماعيل"],[388,"هادى هشام مصطفى اسماعيل"],[389,"هادى وليد فتحى محمد"],[390,"هبه احمدماضى محمد"],[391,"همس محمد حسين حسين"],[392,"وميض علاءالدين محمد عبد العزيز"],[393,"يؤانا محروس ثروت لبيب"],[394,"ياسمين حمدي عبدالحميد عبدالرحمن"],[395,"ياسين كارم فاروق محمد"],[396,"يوستينا هنى جرجس غالى"],[397,"يوسف احمدفخرى حسن عبوده"],[398,"يوسف اسامه محمد صابر يوسف"],[399,"يوسف اشرف عبد الوكيل عبيد"],[400,"يوسف بهاء على محمد"],[401,"يوسف خيرى يوسف محمود"],[402,"يوسف سيد سعد عبدالغنى"],[403,"يوسف عمر داخلي عثمان"],[404,"يوسف محمد ابو بكر محمد الصغير"],[405,"يوسف محمد رضا ابراهيم عبد الرحيم"],[406,"يوسف محمد فريد محمدعلى"],[407,"يوسف محمد يحى عبدالرحمن"],[408,"يوسف مفتاح محمد سيد"],[409,"يوسف هاني محمد علي"]];
+
+const norm = s => s.replace(/[ً-ْـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g,"");
+const IDX = STUDENTS.map(([n,name])=>({n,name,k:norm(name)}));
+const $ = id => document.getElementById(id);
+const membersEl=$("members"), out=$("out");
+let members=[];
+
+function search(q){
+  const parts=q.trim().split(/\s+/).map(norm).filter(Boolean);
+  if(!parts.length) return [];
+  return IDX.filter(s=>parts.every(p=>s.k.includes(p))).slice(0,8);
+}
+const taken=(n,except)=>members.some(m=>m!==except&&m.pick&&m.pick.n===n);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function flash(type,text){out.hidden=false;out.className="msg "+type;out.textContent=text;}
+function clearMsg(){out.hidden=true;out.textContent="";}
+
+function render(){
+  membersEl.textContent="";
+  members.forEach((m,i)=>{
+    const box=el("div","member"+(m.pick?" done":""));
+    const mh=el("div","mh");mh.appendChild(el("h3","","العضو "+(i+1)));
+    if(members.length>MIN_MEMBERS){
+      const rm=el("button","link danger","حذف العضو");rm.type="button";
+      rm.onclick=()=>{members.splice(i,1);render();};mh.appendChild(rm);
+    }
+    box.appendChild(mh);
+    const row=el("div","row");
+    const left=el("div","search");
+    const lab=el("label","","الاسم");lab.htmlFor="n"+i;left.appendChild(lab);
+    if(m.pick){
+      const p=el("div","picked");
+      p.appendChild(el("span","nm",m.pick.name));
+      const meta=el("span","meta");
+      meta.appendChild(el("span","seq","تسلسل "+m.pick.n));
+      const ch=el("button","link","تغيير");ch.type="button";
+      ch.onclick=()=>{m.pick=null;render();$("n"+i).focus();};
+      meta.appendChild(ch);p.appendChild(meta);left.appendChild(p);
+    }else{
+      const inp=el("input");inp.id="n"+i;inp.placeholder="ابحث بأي جزء من الاسم";inp.autocomplete="off";
+      const list=el("div","list");list.hidden=true;
+      inp.oninput=()=>{
+        list.textContent="";
+        if(!inp.value.trim()){list.hidden=true;return;}
+        list.hidden=false;
+        const r=search(inp.value);
+        if(!r.length){list.appendChild(el("div","none","مفيش اسم مطابق، جرّب كلمة تانية"));return;}
+        r.forEach(s=>{
+          const b=el("button","",s.name);b.type="button";
+          b.onclick=()=>{
+            if(taken(s.n,m)){flash("err","الطالب ده مضاف بالفعل في عضو تاني.");return;}
+            clearMsg();m.pick=s;render();
+          };
+          list.appendChild(b);
+        });
+      };
+      left.append(inp,list);
+    }
+    const right=el("div");
+    const l2=el("label","","السكشن");l2.htmlFor="s"+i;
+    const sel=el("select");sel.id="s"+i;
+    const o0=el("option","","اختر");o0.value="";sel.appendChild(o0);
+    SECTIONS.forEach(x=>{const o=el("option","",x);o.value=x;sel.appendChild(o);});
+    sel.value=m.section||"";sel.onchange=()=>{m.section=sel.value;};
+    right.append(l2,sel);
+    row.append(left,right);box.appendChild(row);membersEl.appendChild(box);
+  });
+  $("add").disabled=members.length>=MAX_MEMBERS;
+  $("count").textContent=members.length+" "+(members.length===1?"عضو":"أعضاء");
+}
+$("add").onclick=()=>{if(members.length<MAX_MEMBERS){members.push({pick:null,section:""});render();}};
+
+function reset(){members=[{pick:null,section:""}];$("team").value="";clearMsg();render();$("doneCard").hidden=true;$("formCard").hidden=false;window.scrollTo(0,0);}
+$("again").onclick=reset;
+
+function showDone(order,team,list){
+  $("ord").textContent=order;
+  const s=$("sum");s.textContent="";
+  s.appendChild(el("div","t","التيم: "+team));
+  list.forEach(m=>{const d=el("div");d.appendChild(el("span","",m.name));d.appendChild(el("span","seq","سكشن "+m.section+" • تسلسل "+m.seq));s.appendChild(d);});
+  $("formCard").hidden=true;$("doneCard").hidden=false;window.scrollTo(0,0);
+}
+
+$("f").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const team=$("team").value.trim();
+  if(!team) return flash("err","اكتب اسم التيم.");
+  for(let i=0;i<members.length;i++){
+    if(!members[i].pick) return flash("err","اختر اسم العضو "+(i+1)+" من القائمة.");
+    if(!members[i].section) return flash("err","اختر سكشن العضو "+(i+1)+".");
+  }
+  if(!SCRIPT_URL) return flash("err","الموقع لسه مش مربوط بالشيت.");
+  const list=members.map(m=>({name:m.pick.name,section:m.section,seq:m.pick.n}));
+  $("send").disabled=true;flash("info","جاري التسجيل...");
+  try{
+    const r=await fetch(SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({team,members:list})});
+    const j=await r.json();
+    if(j.ok){clearMsg();showDone(j.order,team,list);}
+    else flash("err",j.error||"حصلت مشكلة، حاول تاني.");
+  }catch(err){flash("err","مقدرناش نوصل للسيرفر. اتأكد من النت وحاول تاني.");}
+  $("send").disabled=false;
+});
+reset();
+</script>
+</body>
+</html>
